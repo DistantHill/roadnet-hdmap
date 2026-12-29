@@ -1,6 +1,6 @@
 """Large-Scale RTX 5090 Benchmark: Multi-City Alignment, 1000-Pair Stress & 20+ Intersections.
 
-Reproduces & scales Paper 2 (IEEE RA-L 2023) on **Suanjiayun RTX 5090 (Blackwell 32GB)**:
+Scales L2-B cloud SE(2) alignment & intersection topology on high-memory CUDA GPUs (RTX 5090 32GB):
 1. Trains batched BF16 ``SemanticGeoTransformerLarge`` (``d_model=192``, ``nhead=6``,
    ``num_blocks=6``, ``1.5m`` superpoints) on **18 real Argoverse-2 val logs** (+ 64
    randomized synthetic layouts) for thousands of sample pairs.
@@ -9,11 +9,11 @@ Reproduces & scales Paper 2 (IEEE RA-L 2023) on **Suanjiayun RTX 5090 (Blackwell
 3. **1,000-pair 2D Overlap × GPS-Drift Stress Matrix** (5 × 5 × 40 pairs):
    Local Semantic ICP vs FPFH+RANSAC+ICP vs RTX 5090 ``GeoTransformerLarge``.
 4. **3-Tier Hardware & Fleet Capacity Benchmark**:
-   Measured GTX 1650 (`10.3 FPS`) vs Paper 2 Quadro P5000 (`20 FPS`) vs
+   Measured entry-level GTX 1650 (`10.3 FPS`) vs workstation P5000 (`20 FPS`) vs
    RTX 5090 FP32/BF16 batched (`batch=1, 16, 32, 64`).
 5. **20+ Real Intersection Topology Distribution & Ablation** (Raw GPS vs ICP vs
    GeoTransformerLarge; Baseline vs Heading-Aware + MinSupport + Time Decay).
-6. **Paper 2 Section V Future Work**: Vehicle-size-stratified Medoid turning reference
+6. **Vehicle-Class Stratification**: Passenger-car vs bus/truck Medoid turning reference
    lines (Passenger Car vs Large Vehicle / Bus / Truck from real AV2 ``annotations.feather``
    + Ackermann turning-radius kinematic envelope comparison).
 
@@ -443,7 +443,7 @@ def _eval_20_intersections_topology(
 
 
 def _vehicle_class_stratified_medoid(val_root: str | Path, seed: int = 42) -> Dict[str, object]:
-    """Paper 2 Sec V Future Work: Car vs Bus/Large-Truck turning reference lines.
+    """Vehicle-class stratification: Car vs Bus/Large-Truck turning reference lines.
 
     Extracts real ``REGULAR_VEHICLE`` vs ``LARGE_VEHICLE/BUS/TRUCK`` track counts
     and turning curvature stats from Argoverse-2 ``annotations.feather``, and
@@ -734,7 +734,7 @@ def _save_fig5_fleet_capacity(out_path: Path, hw_bench: Dict[str, Dict[str, floa
 
     fig, axes = plt.subplots(1, 2, figsize=(14.0, 5.1), dpi=180)
     # Left: FPS comparison across 3 GPU tiers
-    labels = ["GTX 1650\n(Measured\nScene 2)", "Paper 2\nP5000\n(Ref)"]
+    labels = ["GTX 1650\n(Measured\nL2-B)", "Workstation\nP5000\n(Ref)"]
     fps = [10.3, 20.0]
     cols = ["#78909C", "#546E7A"]
     for key, lbl, col in [
@@ -772,7 +772,7 @@ def _save_fig5_fleet_capacity(out_path: Path, hw_bench: Dict[str, Dict[str, floa
     ax.grid(True, axis="y", alpha=0.25)
 
     fig.subplots_adjust(top=0.80, wspace=0.22)
-    fig.suptitle("3-Tier Hardware Scaling: GTX 1650 vs Paper 2 Quadro P5000 vs RTX 5090 (Blackwell)", fontsize=13, fontweight="bold", y=0.98)
+    fig.suptitle("3-Tier Hardware Scaling: GTX 1650 vs Workstation P5000 vs RTX 5090", fontsize=13, fontweight="bold", y=0.98)
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
 
@@ -819,7 +819,7 @@ def _save_fig6_vehicle_class(out_path: Path, vc: Dict[str, object]) -> None:
     ax.grid(True, axis="y", alpha=0.25)
 
     fig.subplots_adjust(top=0.80, wspace=0.25)
-    fig.suptitle("Paper 2 Sec V Future Work: Vehicle-Class-Stratified Medoid Reference Lines", fontsize=13, fontweight="bold", y=0.98)
+    fig.suptitle("L2-B Extension: Vehicle-Class-Stratified Medoid Reference Lines", fontsize=13, fontweight="bold", y=0.98)
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
 
@@ -833,7 +833,7 @@ def _write_report(out_path: Path, summary: Dict[str, object]) -> None:
     vc = summary["vehicle_class_medoid"]
 
     lines = [
-        "# RTX 5090 大规模多城基准报告：跨城配准、1000 对压力矩阵与 20+ 真实路口拓扑（Paper 2）",
+        "# L2-B 大规模多城基准报告：跨城配准、1000 对压力矩阵与 20+ 真实路口拓扑",
         "",
         "## 1. 训练配置与跨城零样本划分",
         "",
@@ -902,7 +902,7 @@ def _write_report(out_path: Path, summary: Dict[str, object]) -> None:
             "| 硬件 / 模式 | 批量大小 | 吞吐 (FPS) | 单卡并发车辆数 (@5s) | 峰值显存 (MiB) |",
             "|---|---:|---:|---:|---:|",
             "| GTX 1650 (Scene 2 实测端到端) | 1 | 10.3 | ~52 | 182.7 |",
-            "| Paper 2 Quadro P5000 (论文参考) | — | 20.0 | ~100 | — |",
+            "| Workstation Quadro P5000 (参考基线) | — | 20.0 | ~100 | — |",
         ]
     )
     for key in ("fp32_bs1", "bf16_bs1", "fp32_bs16", "bf16_bs16", "fp32_bs32", "bf16_bs32", "bf16_bs64"):
@@ -919,7 +919,7 @@ def _write_report(out_path: Path, summary: Dict[str, object]) -> None:
             "",
             "---",
             "",
-            "## 6. Paper 2 Sec V 未来工作落地：车型分级 Medoid 参考线",
+            "## 6. 车型分级 Medoid 参考线扩展验证",
             "",
             f"- 真实 `Argoverse-2` `annotations.feather` 提取有效轨迹：乘用车 **`{vc['av2_real_car_tracks']:,}`** 条，大型车辆/公交/卡车 **`{vc['av2_real_large_tracks']:,}`** 条。",
             f"- 分级转弯 Medoid 参考线平均横向偏移 **`{vc['mean_lateral_offset_m']:.2f} m`**，最大弯心净空偏移 **`{vc['max_apex_clearance_offset_m']:.2f} m`**。",
@@ -1008,7 +1008,7 @@ def main() -> None:
     topo_summary, gallery = _eval_20_intersections_topology(av2_inters + kash_inters, large_runner, seed=505)
     print(f"[20+ Inters Topo] N={topo_summary['num_intersections']} | GPS F1={topo_summary['means']['gps_base']['f1']:.3f} | GeoLarge+Imp F1={topo_summary['means']['geo5090_imp']['f1']:.3f}")
 
-    # 5) Vehicle-class stratified Medoid (Paper 2 Sec V Future Work)
+    # 5) Vehicle-class stratified Medoid extension
     vc_summary = _vehicle_class_stratified_medoid(args.av2_root, seed=42)
     print(f"[Vehicle Class] AV2 car={vc_summary['av2_real_car_tracks']}, large={vc_summary['av2_real_large_tracks']}, max_apex_offset={vc_summary['max_apex_clearance_offset_m']:.2f}m")
 

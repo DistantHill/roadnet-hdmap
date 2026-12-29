@@ -1,15 +1,13 @@
-"""Semantic Geometric Transformer (CVPR 2022) tailored for Paper 2 Sec III-B.
+"""L2-B CUDA Semantic Geometric Transformer for SE(2) road-marking submap alignment.
 
-Reproduces Qin et al., *Geometric Transformer for Fast and Robust Point Cloud
-Registration* (CVPR 2022, ref [21] in Paper 2 IEEE RA-L 2023) for aligning
-``25m x 25m`` local semantic road-marking point clouds against ``50m x 50m``
+Aligns ``25m x 25m`` local semantic road-marking point clouds against ``50m x 50m``
 global semantic clouds under meter-level GPS drift and low partial overlap.
 
 Key faithful components:
 1. Grid superpoint downsampling (default ``2.0m``) with SE(2)-invariant local
    patch geometry + semantic class histogram encoder (``lane_line``,
    ``stop_line``, ``road_marker``, ``crosswalk``).
-2. **Geometric Structure Embedding** (CVPR 2022 Eq. 4-6): sinusoidal encoding
+2. **Geometric Structure Embedding**: SE(2)-invariant sinusoidal encoding
    of pairwise Euclidean distances ``d_ij`` and triplet angles ``alpha_ijk``
    (strictly rigid-transform invariant).
 3. Interleaved **Geometric Self-Attention** and bidirectional **Cross-Attention**
@@ -599,7 +597,7 @@ def _build_torch_model(d_model: int = 128, nhead: int = 4, num_blocks: int = 3):
             return torch.cat([torch.sin(ang), torch.cos(ang)], dim=-1)
 
     class GeometricStructureEmbedding(nn.Module):
-        """CVPR 2022 Eq. 4-6: invariant pairwise distance & triplet angle encoding."""
+        """SE(2)-invariant pairwise Euclidean distance & triplet angle encoding."""
 
         def __init__(self, dim: int, sigma_d: float = 4.0, sigma_a: float = 15.0, k_angle: int = 3) -> None:
             super().__init__()

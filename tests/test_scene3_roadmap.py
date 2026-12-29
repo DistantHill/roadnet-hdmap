@@ -1,4 +1,4 @@
-"""Unit and integration tests for Scene 3 (Paper 1 RoadMap ICRA 2021)."""
+"""Unit and integration tests for L2-A BEV contour semantic mapping & localization."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ from crowdsourced_map.on_vehicle.pose_graph_ekf import (
 )
 
 
-class TestScene3RoadMap(unittest.TestCase):
+class TestScene3BevContourMapping(unittest.TestCase):
     def test_camera_ipm_matches_homography_and_clips_roi(self) -> None:
         cam = CameraModel.default_front_camera()
         cfg = IpmConfig(roi_length_m=12.0, roi_width_m=8.0, ground_plane_z_m=0.0)

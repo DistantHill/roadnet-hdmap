@@ -519,7 +519,7 @@ def _build_large_torch_model(d_model: int = 192, nhead: int = 6, num_blocks: int
             return torch.cat([torch.sin(ang), torch.cos(ang)], dim=-1)
 
     class BatchedGeometricStructureEmbedding(nn.Module):
-        """Batched CVPR 2022 Eq. 4-6: invariant pairwise d_ij & triplet alpha_ijk."""
+        """Batched SE(2)-invariant pairwise distance d_ij & triplet angle alpha_ijk encoding."""
 
         def __init__(self, dim: int, sigma_d: float = 4.0, sigma_a: float = 15.0, k_angle: int = 3) -> None:
             super().__init__()

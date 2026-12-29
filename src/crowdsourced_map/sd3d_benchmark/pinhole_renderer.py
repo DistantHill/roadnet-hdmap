@@ -2,7 +2,7 @@
 
 Uses the exact ``CameraModel`` frame convention from ``ipm_semantic_mapper.py``
 (FLU vehicle frame: +X fwd, +Y left, +Z up; optical frame: +X right, +Y down,
-+Z fwd along optical axis) so that RoadMap's ``build_ipm_homography`` achieves
++Z fwd along optical axis) so that L2-A ``build_ipm_homography`` achieves
 sub-centimeter pixel-to-ground consistency at zero pitch jitter!
 
 Rendering stages (fast vectorized NumPy + OpenCV):
@@ -47,7 +47,7 @@ class RenderedFrame:
     """Output of rendering one front-camera frame from a 3D vehicle pose."""
 
     rgb: np.ndarray  # (H, W, 3) uint8
-    semantic: np.ndarray  # (H, W) uint8 (0..4 RoadMap classes, 255=occluded 3D object/sky)
+    semantic: np.ndarray  # (H, W) uint8 (0..4 semantic classes, 255=occluded 3D object/sky)
     depth_m: np.ndarray  # (H, W) float32 metric depth in optical z_cam
     camera: CameraModel
     ego_pose_xyyaw: np.ndarray  # (3,)
@@ -65,7 +65,7 @@ def make_ego_front_camera(
     roll_deg: float = 0.0,
     hfov_deg: float = 76.0,
 ) -> CameraModel:
-    """Create a 640x360 pinhole ego front camera compatible with RoadMap IPM."""
+    """Create a 640x360 pinhole ego front camera compatible with L2-A IPM."""
     fx = (0.5 * image_width) / float(np.tan(np.deg2rad(0.5 * hfov_deg)))
     fy = fx
     cx = 0.5 * image_width
@@ -624,7 +624,7 @@ def extract_visible_road_pixels(
     stride: int = 2,
     include_ground: bool = False,
 ) -> Tuple[np.ndarray, np.ndarray]:
-    """Extract unoccluded road-marking image pixels (u, v) and semantic labels for RoadMap IPM."""
+    """Extract unoccluded road-marking image pixels (u, v) and semantic labels for L2-A IPM."""
     sem = frame.semantic[::stride, ::stride]
     if include_ground:
         mask = sem != OCCLUDED_LABEL

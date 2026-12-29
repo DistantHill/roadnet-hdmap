@@ -1,4 +1,4 @@
-"""Quantitative metrics from Paper 2 Sec IV (5m ADE/MDE, P/R) and Paper 1 (KB/km)."""
+"""Quantitative metrics for L2-B topology (5m ADE/MDE, P/R/F1) and L2-A storage (KB/km)."""
 
 from __future__ import annotations
 
@@ -33,7 +33,7 @@ def resample_trajectory_by_interval(
     points_xy: np.ndarray,
     interval_m: float = 5.0,
 ) -> np.ndarray:
-    """Resample a 2D polyline at uniform ``interval_m`` spacing (Paper 2 Sec IV: 5m)."""
+    """Resample a 2D polyline at uniform ``interval_m`` spacing (default 5m)."""
     pts = np.asarray(points_xy, dtype=np.float64)
     if pts.ndim != 2 or pts.shape[1] < 2:
         raise ValueError(f"Expected (N, >=2) array, got {pts.shape}")
@@ -107,7 +107,7 @@ def compute_topology_precision_recall(
 
 
 def compute_compression_kb_per_km(encoded_bytes: int, road_length_m: float) -> float:
-    """Compute map storage efficiency in KB/km (RoadMap ICRA 2021 target: ~36 KB/km)."""
+    """Compute map storage efficiency in KB/km (lightweight contour budget: <= 36 KB/km)."""
     if road_length_m <= 0.0:
         raise ValueError("road_length_m must be positive.")
     kilometers = road_length_m / 1000.0

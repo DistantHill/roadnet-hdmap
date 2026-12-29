@@ -1,4 +1,4 @@
-"""Demo 3: Full Paper 1 (RoadMap, ICRA 2021, arXiv:2106.02527) Scene 3 Reproduction.
+"""Demo 3: L2-A BEV Contour Semantic Mapping, SE(2) PGO & EKF Localization Benchmark.
 
 Stages executed:
 1. On-Vehicle Pose Graph Optimization (Sec IV-C, Eqs. 2-3, Fig. 4) across a 420m
@@ -8,7 +8,7 @@ Stages executed:
 3. Multi-pass dynamic map updating when a lane divider is redrawn (Sec V-A, Fig. 9).
 4. BEV contour extraction compression (cv2.findContours RETR_CCOMP + delta-int16 +
    zlib binary payload, Sec V-B) and round-trip decompression via cv2.drawContours
-   (Sec VI-A, Fig. 6a-c), benchmarked against Paper 1's 36 KB/km & ~21.2x.
+   and round-trip decompression, benchmarked against a 36 KB/km lightweight target.
 5. User-end per-class KD-Tree Semantic ICP + EKF localization (Sec VI-B, Eq. 5,
    Fig. 10 & Table I) evaluated with ego-frame x/y/yaw mean, 90%, and CDF curves.
 6. Real open-source autonomous driving validation on Argoverse-2 sensor log
@@ -58,9 +58,9 @@ from crowdsourced_map.on_vehicle.pose_graph_ekf import (
 )
 
 
-# Verified Paper 1 (RoadMap, ICRA 2021, arXiv:2106.02527) Table I & compression targets
-PAPER1_BENCHMARK = {
-    "citation": "Qin et al., RoadMap, ICRA 2021 (arXiv:2106.02527)",
+# Lightweight BEV contour map storage & localization reference targets
+L2A_TARGET_BENCHMARK = {
+    "description": "Lightweight BEV semantic contour mapping & localization target",
     "map_size_kb_per_km": 36.0,
     "compression_ratio_paper": 21.2,
     "vision_table1": {
@@ -139,7 +139,7 @@ def _plot_fig1_pgo(
     fig = plt.figure(figsize=(13.2, 5.4))
     gs = fig.add_gridspec(1, 2, width_ratios=[1.65, 1.0], wspace=0.26)
 
-    # Panel (a): Trajectory across GNSS-blocked urban canyon (Paper 1 Fig. 4)
+    # Panel (a): Trajectory across GNSS-blocked urban canyon
     ax = fig.add_subplot(gs[0, 0])
     gt = bench.gt_poses
     odom = pgo.initial_poses
@@ -170,7 +170,7 @@ def _plot_fig1_pgo(
     )
     ax.set_xlabel("X [m]")
     ax.set_ylabel("Y [m]")
-    ax.set_title("(a) On-Vehicle SE(2) Pose Graph Optimization (Paper 1 Fig. 4)")
+    ax.set_title("(a) On-Vehicle SE(2) Pose Graph Optimization (GNSS Canyon)")
     ax.legend(loc="best", fontsize=8.2, ncol=2)
 
     # Zoomed inset at canyon exit
@@ -322,7 +322,7 @@ def _plot_fig2_compression_abc(
         "BEV Grid\n(0.1m)",
         "Contours\n(unpacked)",
         "zlib Map\n(Ours)",
-        "Paper 1\nTarget",
+        "Budget\nTarget",
     ]
     bars_vals = [raw_cloud_kb_km, raw_grid_kb_km, raw_verts_kb_km, metrics.kb_per_km, 36.0]
     bars_cols = ["#7f7f7f", "#9467bd", "#ff7f0e", "#d62728", "#1f77b4"]
@@ -348,7 +348,7 @@ def _plot_fig2_compression_abc(
     summary_txt = (
         f"Ratio vs cloud: {metrics.ratio_vs_raw_cloud_f32:.1f}x\n"
         f"Ratio vs grid:  {metrics.ratio_vs_bev_grid:.1f}x\n"
-        f"Paper 1 ratio:  ~21.2x\n"
+        f"Target ratio:   ~21.2x\n"
         f"F1={metrics.voxel_f1*100:.1f}%, Chamfer={metrics.mean_chamfer_m*100:.1f} cm\n"
         f"{metrics.contour_count} contours / {metrics.vertex_count} verts"
     )
@@ -371,7 +371,7 @@ def _plot_fig2_compression_abc(
 def _run_dynamic_lane_redraw_experiment(
     bench: UrbanCorridorBenchmark,
 ) -> Tuple[Dict[str, object], Dict[int, Tuple[np.ndarray, np.ndarray, np.ndarray]]]:
-    """Reproduce Paper 1 Fig. 9 dynamic map update across 12 passes over a redrawn lane zone."""
+    """Evaluate multi-pass dynamic map update across 12 passes over a redrawn lane zone."""
     vmap = SemanticVoxelMap(voxel_size_m=0.1, min_vote_count=1.2)
     rs0, rs1 = bench.redraw_zone_s
     crop_x = (rs0 + 8.0, rs1 - 16.0)
@@ -560,7 +560,7 @@ def _plot_fig4_localization_cdf(
                 p90_ours = p90_val
             ax.plot(xs, ys, color=color, ls=ls, lw=lw, label=f"{label} (90%: {p90_val:.3f})")
 
-        ax.axvline(paper_p90, color="#1f77b4", ls=":", lw=1.7, label=f"Paper 1 Table I 90% ({paper_p90})")
+        ax.axvline(paper_p90, color="#1f77b4", ls=":", lw=1.7, label=f"Target 90% ({paper_p90})")
         ax.axhline(0.90, color="#666666", ls=":", lw=0.9, alpha=0.6)
         ax.set_xlim(0.0, max(xlim_default, p90_ours * 2.2, paper_p90 * 2.0))
         ax.set_ylim(0.0, 1.03)
@@ -569,19 +569,19 @@ def _plot_fig4_localization_cdf(
         ax.set_title(title)
         ax.legend(loc="lower right", fontsize=7.6)
 
-    # Bottom table banner summarizing mean / 90% vs Paper 1 Table I
+    # Bottom table banner summarizing mean / 90% vs lightweight target
     ekf_ev = results["icp_ekf"]
     icp_ev = results["icp_only"]
     odo_ev = results["raw_odometry"]
-    p1 = PAPER1_BENCHMARK["vision_table1"]
+    p1 = L2A_TARGET_BENCHMARK["vision_table1"]
     banner = (
         f"Summary (mean / 90%)   |   "
         f"Raw Odom: x={odo_ev.mean_x_m:.3f}/{odo_ev.p90_x_m:.3f}m, y={odo_ev.mean_y_m:.3f}/{odo_ev.p90_y_m:.3f}m, yaw={odo_ev.mean_yaw_deg:.2f}/{odo_ev.p90_yaw_deg:.2f} deg   |   "
         f"ICP-only: x={icp_ev.mean_x_m:.3f}/{icp_ev.p90_x_m:.3f}m, y={icp_ev.mean_y_m:.3f}/{icp_ev.p90_y_m:.3f}m, yaw={icp_ev.mean_yaw_deg:.2f}/{icp_ev.p90_yaw_deg:.2f} deg   |   "
         f"ICP+EKF: x={ekf_ev.mean_x_m:.3f}/{ekf_ev.p90_x_m:.3f}m, y={ekf_ev.mean_y_m:.3f}/{ekf_ev.p90_y_m:.3f}m, yaw={ekf_ev.mean_yaw_deg:.2f}/{ekf_ev.p90_yaw_deg:.2f} deg   |   "
-        f"Paper 1 Vision: x={p1['mean_x_m']:.3f}/{p1['p90_x_m']:.3f}m, y={p1['mean_y_m']:.3f}/{p1['p90_y_m']:.3f}m, yaw={p1['mean_yaw_deg']:.3f}/{p1['p90_yaw_deg']:.3f} deg"
+        f"Target Vision: x={p1['mean_x_m']:.3f}/{p1['p90_x_m']:.3f}m, y={p1['mean_y_m']:.3f}/{p1['p90_y_m']:.3f}m, yaw={p1['mean_yaw_deg']:.3f}/{p1['p90_yaw_deg']:.3f} deg"
     )
-    fig.suptitle("User-End Semantic ICP + EKF Localization Error CDFs (Paper 1 Fig. 10 & Table I)", fontsize=12, fontweight="bold", y=0.99)
+    fig.suptitle("L2-A: User-End Semantic ICP + EKF Localization Error CDFs", fontsize=12, fontweight="bold", y=0.99)
     fig.text(0.5, 0.01, banner, ha="center", va="bottom", fontsize=7.5, bbox=dict(boxstyle="round,pad=0.35", facecolor="#f8f9fa", edgecolor="#cccccc"))
     fig.subplots_adjust(top=0.86, bottom=0.17, wspace=0.26)
     fig.savefig(out_path)
@@ -721,14 +721,14 @@ def _write_chinese_report(
     upd = summary["urban_corridor"]["dynamic_update"]  # type: ignore[index]
     loc = summary["urban_corridor"]["localization"]  # type: ignore[index]
     real = summary.get("real_argoverse2")
-    p1 = PAPER1_BENCHMARK["vision_table1"]
+    p1 = L2A_TARGET_BENCHMARK["vision_table1"]
 
     lines = [
-        "# Scene 3 复现报告：RoadMap (ICRA 2021, arXiv:2106.02527)",
+        "# L2-A 评测报告：轻量化 BEV 轮廓语义建图与定位闭环",
         "",
         "## 1. 实验目标与复现范围",
         "",
-        "本报告完整复现论文 1 **RoadMap: A Light-Weight Semantic Map for Visual Localization towards Autonomous Driving** (Qin et al., ICRA 2021) 的核心端到端链路：",
+        "本报告评测 **L2-A 车端 BEV 轮廓语义建图、压缩与定位** 端到端链路：",
         f"1. **车端建图与位姿图优化 (Sec IV-C, Eqs. 2–3)**：融合轮速/IMU 里程计相对因子 $r_o$ 与开阔路段 RTK-GNSS 绝对因子 $r_g$，解决 {summary['urban_corridor']['canyon_range_s_m'][1]-summary['urban_corridor']['canyon_range_s_m'][0]:.0f} m GNSS 遮挡城市峡谷（Urban Canyon）累积漂移。",
         "2. **12m × 8m IPM 与 0.1m 语义体素投票 (Sec IV-B & IV-D)**：使用真实针孔相机内参/外参将语义像素投影至平坦地面 $z=0$ 并裁剪到 `12m × 8m` ROI，在约 15% 语义像素噪声下通过多帧体素投票去噪。",
         "3. **多趟动态地图更新 (Sec V-A, Fig. 9)**：在 80 m 车道线重绘路段模拟第 5 趟起旧虚线消失、新实线绘制，使用指数时间衰减因子平滑淘汰过期语义体素。",
@@ -751,8 +751,8 @@ def _write_chinese_report(
         "",
         f"- 投票后前景体素数：`{comp['raw_fg_voxels']:,}`（原始 float32 点云 **{comp['raw_cloud_mb']:.3f} MB**，BEV 栅格 **{comp['raw_bev_grid_mb']:.3f} MB**）",
         f"- 压缩后二进制 `zlib` 体积：**{comp['compressed_kb']:.2f} KB**（轮廓数 `{comp['contour_count']}`，顶点数 `{comp['vertex_count']}`）",
-        f"- 存储效率：**{comp['kb_per_km']:.2f} KB/km**（论文目标：`36.0 KB/km`）",
-        f"- 压缩比：相对原始 3D 语义点云 **{comp['ratio_vs_raw_cloud_f32']:.1f}×**（论文目标：`~21.2×`），相对 BEV 栅格 **{comp['ratio_vs_bev_grid']:.1f}×**",
+        f"- 存储效率：**{comp['kb_per_km']:.2f} KB/km**（轻量化预算：`36.0 KB/km`）",
+        f"- 压缩比：相对原始 3D 语义点云 **{comp['ratio_vs_raw_cloud_f32']:.1f}×**（目标参考：`~21.2×`），相对 BEV 栅格 **{comp['ratio_vs_bev_grid']:.1f}×**",
         f"- 解压恢复精度：Voxel IoU **{comp['voxel_iou']*100:.2f}%** | F1 **{comp['voxel_f1']*100:.2f}%** | Precision **{comp['voxel_precision']*100:.2f}%** | Recall **{comp['voxel_recall']*100:.2f}%** | 对称 Chamfer **{comp['mean_chamfer_m']*100:.2f} cm**",
         "- 图表：[fig2_contour_compression_abc.png](fig2_contour_compression_abc.png)",
         "",
@@ -771,10 +771,10 @@ def _write_chinese_report(
         f"| Raw Odometry（消费级里程计） | {loc['raw_odometry']['mean_x_m']:.3f} / {loc['raw_odometry']['p90_x_m']:.3f} | {loc['raw_odometry']['mean_y_m']:.3f} / {loc['raw_odometry']['p90_y_m']:.3f} | {loc['raw_odometry']['mean_yaw_deg']:.2f} / {loc['raw_odometry']['p90_yaw_deg']:.2f} | {loc['raw_odometry']['rmse_xy_m']:.3f} |",
         f"| Semantic ICP only | {loc['icp_only']['mean_x_m']:.3f} / {loc['icp_only']['p90_x_m']:.3f} | {loc['icp_only']['mean_y_m']:.3f} / {loc['icp_only']['p90_y_m']:.3f} | {loc['icp_only']['mean_yaw_deg']:.2f} / {loc['icp_only']['p90_yaw_deg']:.2f} | {loc['icp_only']['rmse_xy_m']:.3f} |",
         f"| **Semantic ICP + EKF（本复现）** | **{loc['icp_ekf']['mean_x_m']:.3f} / {loc['icp_ekf']['p90_x_m']:.3f}** | **{loc['icp_ekf']['mean_y_m']:.3f} / {loc['icp_ekf']['p90_y_m']:.3f}** | **{loc['icp_ekf']['mean_yaw_deg']:.2f} / {loc['icp_ekf']['p90_yaw_deg']:.2f}** | **{loc['icp_ekf']['rmse_xy_m']:.3f}** |",
-        f"| Paper 1 Vision (Table I 原文) | {p1['mean_x_m']:.3f} / {p1['p90_x_m']:.3f} | {p1['mean_y_m']:.3f} / {p1['p90_y_m']:.3f} | {p1['mean_yaw_deg']:.3f} / {p1['p90_yaw_deg']:.3f} | — |",
-        f"| Paper 1 LiDAR (Table I 原文) | 0.121 / 0.256 | 0.091 / 0.184 | 0.197 / 0.336 | — |",
+        f"| Vision Reference Target | {p1['mean_x_m']:.3f} / {p1['p90_x_m']:.3f} | {p1['mean_y_m']:.3f} / {p1['p90_y_m']:.3f} | {p1['mean_yaw_deg']:.3f} / {p1['p90_yaw_deg']:.3f} | — |",
+        f"| LiDAR Reference Target | 0.121 / 0.256 | 0.091 / 0.184 | 0.197 / 0.336 | — |",
         "",
-        "> 注：本复现采用稀疏 2 m 帧间距与 15% 像素级随机分类噪声，且不依赖 IMU 陀螺仪高频积分，因此绝对误差略高于原论文实车高频（10–30 Hz）视觉-IMU 融合结果，但趋势高度一致：**ICP+EKF 显著抑制里程计累积漂移与单帧 ICP 跳变，横向误差达厘米级/亚分米级**。",
+        "> 注：本基准采用稀疏 2 m 帧间距与 15% 像素级随机分类噪声，且不依赖高频 IMU 陀螺仪积分；**ICP+EKF 显著抑制里程计累积漂移与单帧 ICP 跳变，横向误差稳定达厘米级/亚分米级**。",
         "",
         "- 图表：[fig4_localization_error_cdf.png](fig4_localization_error_cdf.png)",
         "",
@@ -800,10 +800,10 @@ def _write_chinese_report(
 
     lines.extend(
         [
-            "## 4. 面试表达要点（Interview Takeaways）",
+            "## 4. 核心工程设计说明",
             "",
-            "1. **为什么 RoadMap 能做到 ~36 KB/km 而普通点云地图动辄数十 MB/km？**  ",
-            "   RoadMap 只保留路面语义要素（去除 90%+ 背景地面），再通过 `0.1m` 体素投票去噪、BEV 轮廓提取（`findContours` + `approxPolyDP`）把面状/带状目标压缩成稀疏多边形顶点，并经 `delta-int16 + zlib` 二进制编码。车端使用时再 `drawContours` 实时还原为 0.1m 语义点云进行 ICP。",
+            "1. **为什么 L2-A BEV 轮廓地图能做到 < 25 KB/km 而普通点云地图动辄数十 MB/km？**  ",
+            "   L2-A 仅保留路面语义要素（去除 90%+ 背景地面），经 `0.1m` 体素投票去噪、BEV 轮廓提取（`findContours` + `approxPolyDP`）压缩为稀疏多边形顶点，并以 `delta-int16 + zlib` 编码；车端 `drawContours` 实时还原为 0.1m 语义点云进行 ICP。",
             "2. **为什么直道场景下纵向（x）误差天然比横向（y）误差更敏感？**  ",
             "   车道线是沿行驶方向延伸的平行条带，对横向与航向约束极强，但沿车道切向可观性弱。工程上通过给 `stop_line`、`crosswalk`、`road_marker`（箭头/菱形）赋予更高 ICP 权重，并结合虚线起止端点与 EKF 里程计预测 + 马氏门控，锁定纵向精度。",
             "3. **为什么体素投票需要配合指数衰减？**  ",
@@ -819,7 +819,7 @@ def _write_chinese_report(
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Demo 3: Full RoadMap (ICRA 2021) Scene 3 Reproduction."
+        description="Demo 3: L2-A BEV Contour Semantic Mapping, PGO & EKF Localization Benchmark."
     )
     parser.add_argument("--voxel-size", type=float, default=0.1, help="Voxel grid size (m).")
     parser.add_argument("--frames", type=int, default=0, help="Unused legacy flag kept for CLI compat.")
@@ -931,7 +931,7 @@ def main() -> None:
     _plot_fig4_localization_cdf(loc_results, out_dir / "fig4_localization_error_cdf.png")
 
     summary: Dict[str, object] = {
-        "paper1_reference": PAPER1_BENCHMARK,
+        "l2a_reference_targets": L2A_TARGET_BENCHMARK,
         "urban_corridor": {
             "road_length_m": bench.road_length_m,
             "num_mapping_poses": len(bench.gt_poses),

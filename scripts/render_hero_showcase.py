@@ -2,7 +2,7 @@
 
 Produces:
   - docs/media/hero_showcase.mp4  (1280x520, 15 FPS, H.264 yuv420p)
-  - docs/media/hero_showcase.gif  (1024x416, 12 FPS, adaptive palette < 9 MB)
+  - docs/media/hero_showcase.gif  (960x390, 10 FPS, adaptive 128-color palette < 1.8 MB)
 
 Uses real procedural 3D scenes (J1 asymmetric 6:2 + bulb U-turn, J3 dynamic
 construction zone w/ cones & yellow diversion), real SE(3) Z-buffered RGB &
@@ -316,7 +316,7 @@ def main() -> None:
         # Mini caption strips in center panel
         draw.text((cx + 8, py0 + 254), "Pixel Semantic (occluded=255)", font=F_XS, fill=MUTED)
         draw.text((cx + 212, py0 + 254), f"Visible fg pts: {len(ipm.points)}", font=F_XS, fill=MUTED)
-        # RoadMap KPI bar at bottom of center panel
+        # L2-A BEV contour KPI bar at bottom of center panel
         draw.rectangle([cx + 4, py0 + 388, cx + cw - 4, py0 + ph - 6], fill=PANEL_BG, outline=GRID)
         draw.text((cx + 12, py0 + 396), "L2-A BEV Contour Semantic Mapping:", font=F_SM_B, fill=INK)
         draw.text((cx + 12, py0 + 414), "Canyon PGO: 4.47→0.97 m | RETR_CCOMP: 12.2 KB/km (90.4×)", font=F_XS, fill=C2_TEAL)
@@ -414,12 +414,12 @@ def main() -> None:
     if ret != 0:
         raise RuntimeError(f"ffmpeg MP4 encode failed with code {ret}")
 
-    # Create compact, crisp inline GitHub GIF (< 8 MB) via 2-pass palettegen
+    # Create compact, crisp inline GitHub GIF (< 1.8 MB) via 2-pass palettegen
     pal_path = out_dir / "_palette.png"
     subprocess.run(
         [
             "ffmpeg", "-y", "-i", str(mp4_path),
-            "-vf", "fps=12,scale=1024:-1:flags=lanczos,palettegen=max_colors=128:stats_mode=diff",
+            "-vf", "fps=10,scale=960:-1:flags=lanczos,palettegen=max_colors=128:stats_mode=full",
             str(pal_path),
         ],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
@@ -427,7 +427,7 @@ def main() -> None:
     subprocess.run(
         [
             "ffmpeg", "-y", "-i", str(mp4_path), "-i", str(pal_path),
-            "-lavfi", "fps=12,scale=1024:-1:flags=lanczos [x]; [x][1:v] paletteuse=dither=bayer:bayer_scale=3",
+            "-lavfi", "fps=10,scale=960:-1:flags=lanczos [x]; [x][1:v] paletteuse=dither=none:diff_mode=rectangle",
             str(gif_path),
         ],
         check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,

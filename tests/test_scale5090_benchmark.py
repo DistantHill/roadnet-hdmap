@@ -1,11 +1,13 @@
-"""Unit & integration tests for the RTX 5090 large-scale benchmark modules."""
+"""Unit & integration tests for the large-scale multi-city L2-B benchmark modules."""
 
 from __future__ import annotations
 
+import os
 from pathlib import Path
 import unittest
 
 import numpy as np
+import pytest
 
 from crowdsourced_map.cloud_alignment.geotransformer_scale import (
     SemanticGeoTransformerLargeRunner,
@@ -51,16 +53,23 @@ class TestScale5090Benchmark(unittest.TestCase):
         local_cloud = scene.global_semantic_map.crop_xy((6.0, 4.0), 25.0).transformed(
             np.linalg.inv(gt_T), "local"
         )
-        T_est, _, _, _ = runner.register_single(local_cloud, scene.global_semantic_map, coarse_gps_T=gps_T, use_bf16=_has_cuda())
+        T_est, _, _, _ = runner.register_single(
+            local_cloud, scene.global_semantic_map, coarse_gps_T=gps_T, use_bf16=_has_cuda()
+        )
         self.assertEqual(T_est.shape, (4, 4))
         self.assertTrue(np.isfinite(T_est).all())
 
     def test_kashiwanoha_loader_if_present(self) -> None:
-        candidates = [
-            Path("datasets_bundle/kashiwanoha_hd_sd_map/lanelet2_map.osm"),
-            Path("/root/sj-tmp/datasets_bundle/kashiwanoha_hd_sd_map/lanelet2_map.osm"),
-            Path("/data/datasets/kashiwanoha_hd_sd_map/lanelet2_map.osm"),
-        ]
+        data_root = os.environ.get("ROADNET_SCALE_DATA_ROOT")
+        candidates = []
+        if data_root:
+            candidates.append(Path(data_root) / "kashiwanoha_hd_sd_map" / "lanelet2_map.osm")
+        candidates.extend(
+            [
+                Path("datasets_bundle/kashiwanoha_hd_sd_map/lanelet2_map.osm"),
+                Path("/data/datasets/kashiwanoha_hd_sd_map/lanelet2_map.osm"),
+            ]
+        )
         osm = None
         for p in candidates:
             try:
@@ -70,15 +79,19 @@ class TestScale5090Benchmark(unittest.TestCase):
             except OSError:
                 continue
         if osm is None:
-            self.skipTest("Kashiwanoha lanelet2_map.osm not present on this host")
+            pytest.skip(
+                "External Kashiwanoha Lanelet2 bundle absent; set ROADNET_SCALE_DATA_ROOT to enable"
+            )
         inters = load_kashiwanoha_intersections(osm, max_intersections=4)
         self.assertGreaterEqual(len(inters), 1)
         self.assertGreater(len(inters[0].semantic_map.points), 50)
 
     def test_scale5090_artifacts_schema_if_present(self) -> None:
-        summary_path = REPO_ROOT / "outputs" / "scale5090" / "align_topo" / "scale5090_align_topo_summary.json"
+        summary_path = (
+            REPO_ROOT / "outputs" / "scale5090" / "align_topo" / "scale5090_align_topo_summary.json"
+        )
         if not summary_path.exists():
-            self.skipTest("scale5090_align_topo_summary.json not generated yet")
+            pytest.skip("Optional scale5090_align_topo_summary.json artifact not generated yet")
         import json
 
         data = json.loads(summary_path.read_text(encoding="utf-8"))

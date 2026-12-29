@@ -1,4 +1,4 @@
-"""On-vehicle modules covering Paper 1 (RoadMap) and Paper 2 Sec III-A."""
+"""On-vehicle modules for L2-A BEV contour mapping and L2-B traffic-flow packaging."""
 
 from crowdsourced_map.on_vehicle.ipm_semantic_mapper import (
     IpmConfig,

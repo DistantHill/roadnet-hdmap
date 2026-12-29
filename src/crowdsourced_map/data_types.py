@@ -1,4 +1,4 @@
-"""Core data models shared across Paper 1 (RoadMap) and Paper 2 (Traffic Flow)."""
+"""Core data models shared across L2-A BEV contour mapping and L2-B submap topology."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ import numpy as np
 
 
 class SemanticLabel(IntEnum):
-    """Semantic classes used in RoadMap 0.1m voxel voting and Paper 2 BEV."""
+    """Semantic classes used in L2-A 0.1m voxel voting and L2-B BEV submaps."""
 
     GROUND = 0
     LANE_LINE = 1
@@ -164,7 +164,7 @@ class Trajectory:
 
 @dataclass
 class LocalSubmapPacket:
-    """Paper 2 Sec III-A upload unit: 25m x 25m local semantic map + bound traffic flows.
+    """L2-B on-vehicle upload unit: 25m x 25m local semantic map + bound traffic flows.
 
     No RTK-GPS is assumed; ``gps_pose_4x4`` carries meter-level GPS drift.
     """
@@ -189,7 +189,7 @@ class LocalSubmapPacket:
 
 @dataclass
 class IntersectionPolygon:
-    """Paper 2 Sec III-C (1): ConvexHull boundary over crosswalk and stop-line clusters."""
+    """L2-B Step 1: ConvexHull boundary over crosswalk and stop-line clusters."""
 
     vertices_xy: np.ndarray  # shape (V, 2) ordered CCW
     seed_xy: Tuple[float, float]
@@ -202,7 +202,7 @@ class IntersectionPolygon:
 
 @dataclass
 class TopologyGraph:
-    """Paper 2 Sec III-C (3)-(4): Directed intersection connectivity and Medoid reference paths."""
+    """L2-B Steps 3-4: Directed intersection connectivity and Medoid reference paths."""
 
     start_nodes_xy: np.ndarray  # shape (M, 2)
     end_nodes_xy: np.ndarray  # shape (N, 2)

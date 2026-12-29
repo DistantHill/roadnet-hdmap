@@ -1,4 +1,4 @@
-"""Paper 1 (RoadMap, ICRA 2021, arXiv:2106.02527) on-vehicle mapping & compression.
+"""L2-A on-vehicle IPM semantic voxel mapping & RETR_CCOMP contour compression.
 
 Full Scene 3 implementation covering:
 1. Calibrated front camera intrinsics/extrinsics -> flat-ground (z = 0) Inverse
@@ -30,7 +30,7 @@ _PAYLOAD_VERSION = 1
 
 @dataclass(frozen=True)
 class IpmConfig:
-    """Inverse Perspective Mapping ROI parameters from RoadMap (ICRA 2021)."""
+    """Inverse Perspective Mapping ROI parameters for L2-A front-camera projection."""
 
     roi_length_m: float = 12.0  # Forward longitudinal range [0, 12m]
     roi_width_m: float = 8.0  # Lateral range [-4m, +4m]
@@ -112,7 +112,7 @@ def build_ipm_homography(
     camera: CameraModel,
     ground_plane_z_m: float = 0.0,
 ) -> np.ndarray:
-    """Compute exact 3x3 image-to-ground homography H_{img->ground} (RoadMap Eq. 1).
+    """Compute exact 3x3 image-to-ground homography H_{img->ground}.
 
     Maps homogeneous image pixels [u, v, 1]^T to homogeneous ground plane
     coordinates [x_v, y_v, 1]^T at z = ground_plane_z_m in the vehicle frame.
@@ -203,7 +203,7 @@ def project_ipm_from_camera(
 
 @dataclass(frozen=True)
 class PoseGraphFactor:
-    """Factor representation representing odometry or GPS constraints in RoadMap PGO."""
+    """Factor representation for odometry or GNSS constraints in L2-A SE(2) PGO."""
 
     factor_type: str  # "odometry" | "gps"
     from_node: int
@@ -280,11 +280,11 @@ def project_ipm_points(
 
 
 class SemanticVoxelMap:
-    """0.1 x 0.1 x 0.1 m semantic voxel voting map (RoadMap ICRA 2021, Sec IV-D & V-A).
+    """0.1 x 0.1 x 0.1 m 5-class semantic voxel voting map with temporal forgetting.
 
     Supports multi-frame majority voting to suppress ~15% per-frame semantic label
     noise as well as exponential temporal decay for dynamic map updating when lane
-    markings are repainted or modified across passes (Paper 1 Fig. 9).
+    markings are repainted or modified across multi-pass fleet drives.
     """
 
     def __init__(
@@ -548,13 +548,13 @@ def serialize_contour_payload(
 
 
 def deserialize_contour_payload(payload: bytes) -> Dict[str, object]:
-    """Decode a zlib-compressed RoadMap binary contour payload."""
+    """Decode a zlib-compressed L2-A binary BEV contour payload."""
     raw = zlib.decompress(payload)
     hdr_fmt = "<4sBddfIII"
     hdr_size = struct.calcsize(hdr_fmt)
     magic, version, ox, oy, vs, h, w, n_rec = struct.unpack_from(hdr_fmt, raw, 0)
     if magic != _PAYLOAD_MAGIC or version != _PAYLOAD_VERSION:
-        raise ValueError(f"Invalid RoadMap payload header: magic={magic!r}, version={version}")
+        raise ValueError(f"Invalid L2-A contour payload header: magic={magic!r}, version={version}")
     offset = hdr_size
     contours_by_class: Dict[int, List[np.ndarray]] = {}
     holes_by_class: Dict[int, List[bool]] = {}
@@ -602,7 +602,7 @@ def compress_bev_contours(
     morph_close_px: int = 0,
     use_zlib: bool = True,
 ) -> Dict[str, object]:
-    """Compress a 0.1m semantic voxel map via BEV contour extraction (RoadMap Sec V-B).
+    """Compress a 0.1m semantic voxel map via BEV RETR_CCOMP contour extraction.
 
     Uses ``cv2.findContours`` (``RETR_CCOMP`` by default to preserve holes inside
     closed markings such as arrows/crosswalk frames, or ``RETR_EXTERNAL``) followed

@@ -1,4 +1,4 @@
-"""Demo 2: Full Scene 2 reproduction of Paper 2 (IEEE RA-L 2023) Sec III-B on GTX 1650 CUDA.
+"""Demo 2: L2-B Cloud SE(2) Semantic Submap Registration Benchmark (CUDA / CPU).
 
 Reproduces on-cloud registration of 25m x 25m local semantic submaps against a
 50m x 50m global semantic point cloud ("borrowing static road markings to align
@@ -6,13 +6,13 @@ dynamic traffic flows") using:
 1. Raw Meter-Level GPS (``GpsOnlyAligner``)
 2. Local Semantic ICP (``SemanticIcpAligner`` — Open3D seeded from GPS init)
 3. Classical Global FPFH + RANSAC + ICP (``FpfhRansacIcpAligner``)
-4. CUDA PyTorch ``SemanticGeoTransformer`` (CVPR 2022) on ``cuda:0`` (GTX 1650)
+4. CUDA PyTorch ``SemanticGeoTransformer`` on ``cuda:0`` (with CPU fallback)
 
 Also runs:
 - Low-overlap & large-drift stress sweep (Registration Recall curves)
 - End-to-end downstream Scene 1 intersection topology impact (Raw GPS vs ICP vs GeoTransformer)
 - Real Argoverse-2 ``PIT`` intersection cloud alignment benchmark
-- GTX 1650 CUDA latency / FPS / peak VRAM & fleet capacity vs Paper 2 Quadro P5000 (20 FPS)
+- CUDA latency / FPS / peak VRAM & single-GPU fleet throughput benchmark
 
 Outputs under ``outputs/scene2/``:
 - ``semantic_geotransformer_gtx1650.pt``
@@ -358,7 +358,7 @@ def _save_fig1_4way(
         ax.grid(True, alpha=0.2)
 
     fig.suptitle(
-        "Paper 2 Fig. 5 (Sec III-B): 25×25m Submap Alignment & Bound TrafficFlowLayer Overlay (24 Submaps)",
+        "L2-B: 25×25m Submap Alignment & Bound TrafficFlowLayer Overlay (24 Submaps)",
         fontsize=13,
         fontweight="bold",
     )
@@ -461,7 +461,7 @@ def _save_fig2_superpoint_matching(
     ax.legend(loc="upper right", fontsize=7.2)
     ax.grid(True, alpha=0.2)
 
-    fig.suptitle("Paper 2 Fig. 4: Geometric Transformer Superpoint Matching & LGR Registration", fontsize=12.5, fontweight="bold")
+    fig.suptitle("L2-B: SemanticGeoTransformer Superpoint Matching & LGR Registration", fontsize=12.5, fontweight="bold")
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
 
@@ -510,7 +510,7 @@ def _save_fig3_stress_sweep(
     ax.legend(loc="lower left", fontsize=8.5)
 
     fig.subplots_adjust(top=0.80, wspace=0.22)
-    fig.suptitle("Why Paper 2 Uses GeoTransformer Instead of Local ICP (Low-Overlap & Large-Drift Stress)", fontsize=12.5, fontweight="bold", y=0.98)
+    fig.suptitle("L2-B: Global SemanticGeoTransformer vs Local ICP (Low-Overlap & Large-Drift Stress)", fontsize=12.5, fontweight="bold", y=0.98)
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
 
@@ -631,7 +631,7 @@ def _save_fig5_real_av2(
     # Panel 3: Throughput & Latency comparison (skip zero-compute Raw GPS)
     ax = axes[2]
     comp_items = [(n, m) for n, m in av2_metrics if n != "Raw GPS"]
-    names = [n for n, _ in comp_items] + ["Paper 2\n(P5000 ref)"]
+    names = [n for n, _ in comp_items] + ["Workstation\n(P5000 ref)"]
     fps_vals = [float(m["throughput_fps"]) for _, m in comp_items] + [20.0]
     colors = ["#FB8C00", "#7E57C2", "#00897B", "#546E7A"][: len(names)]
     bars = ax.bar(range(len(names)), fps_vals, color=colors)
@@ -674,15 +674,15 @@ def _write_scene2_report(out_path: Path, summary: Dict[str, object]) -> None:
             f"loss `{train['loss_start']:.3f} → {train['loss_end']:.3f}`，峰值显存 **`{train_vram:.1f} MiB`**。"
         )
     lines = [
-        "# Scene 2 复现报告：云端语义子图配准与车流刚体对齐（Paper 2, IEEE RA-L 2023 Sec III-B）",
+        "# L2-B 评测报告：云端语义子图配准与车流刚体对齐",
         "",
         "## 1. 实验概览与硬件环境",
         "",
-        "本报告在 **NVIDIA CUDA GPU（`torch==2.5.1+cu121`）** 上完整复现 **Paper 2 第 III-B 节** 的核心思想——**“借静态路标对齐动态车流”**：",
+        "本报告在 **NVIDIA CUDA GPU** 上评测 **L2-B 云端语义子图配准** 流水线——**“借静态路标对齐动态车流”**：",
         "",
         "- 将车端每 5 秒上传的 **`25m × 25m` 局部语义点云**（仅米级 GPS，无 RTK-GPS）与云端 **`50m × 50m` 全局语义点云** 进行配准；",
         "- 将估计出的刚体变换 **`T_align`** 原封不动施加给绑定的动态 **`TrafficFlowLayer`**；",
-        "- 实现并真实在 CUDA GPU 上训练了 faithful **`SemanticGeoTransformer`**（CVPR 2022）：`2.0m` 语义超点编码 + **SE(2) 不变几何结构嵌入（成对距离 `d_ij` + 三元组夹角 `α_ijk`）** + 交错几何自注意力/跨注意力 + Dual-Softmax 最优传输匹配 + **LGR 局部到全局配准** + 语义 Kabsch 精配准。",
+        "- 实现并在 CUDA GPU 上训练 **`SemanticGeoTransformer`**：`2.0m` 语义超点编码 + **SE(2) 不变几何结构嵌入（成对距离 `d_ij` + 三元组夹角 `α_ijk`）** + 交错几何自注意力/跨注意力 + Dual-Softmax 最优传输匹配 + **LGR 局部到全局配准** + 语义 Kabsch 精配准。",
         train_line,
         "",
         "---",
@@ -719,10 +719,10 @@ def _write_scene2_report(out_path: Path, summary: Dict[str, object]) -> None:
             "",
             "---",
             "",
-            "## 3. GTX 1650 vs Paper 2 Quadro P5000 吞吐对比",
+            "## 3. 单卡 CUDA 吞吐与车队容量评测",
             "",
             f"- **GTX 1650 (`cuda:0`, 4GB)** 实测 `SemanticGeoTransformer` 推理：**`{gpu['gtx1650_mean_ms']:.1f} ms/对`（`{gpu['gtx1650_fps']:.1f} FPS`）**，峰值显存 **`{gpu['peak_infer_vram_mib']:.1f} MiB`**。",
-            f"- **Paper 2 参考值**（Quadro P5000）：约 **`20 FPS`**（`50 ms/对`）。",
+            f"- **工作站参考基线**（Quadro P5000）：约 **`20 FPS`**（`50 ms/对`）。",
             f"- **车队承载能力估算**（车端每 `5s` 上传 1 个 `25m × 25m` 子图）：单张 GTX 1650 理论可实时支撑 **`~{gpu['fleet_capacity_at_5s']:.0f}` 辆车** 并发上云配准。",
             "",
         ]
@@ -764,7 +764,7 @@ def _write_scene2_report(out_path: Path, summary: Dict[str, object]) -> None:
             "- `semantic_geotransformer_gtx1650.pt`：GTX 1650 训练保存的模型权重",
             "- `aligned_poses_gtx1650.npy`：预计算 `(24, 4, 4)` 变换矩阵（供 Windows 无 GPU 环境下 `GeoTransformerPrecomputedAligner` 离线回放）",
             "",
-            "## 6. 面试亮点 Q&A",
+            "## 6. 核心工程要点",
             "",
             "- **Q：为什么不直接用 Open3D Semantic ICP？** 道路标线高度重复对称（平行车道线、多条斑马线），当米级 GPS 漂移超过车道宽度（>1.5–2m）或偏航 >10° 且局部子图只有单侧路口角（低重叠 30%）时，ICP 极易陷入“错位对齐相邻车道线/斑马线”的局部极小值。Geometric Transformer 利用**成对距离 `d_ij` 与三元组夹角 `α_ijk` 的全局旋转平移不变性**，无需精确初值即可完成全局匹配。",
             "- **Q：为什么不直接用交通流配准交通流？** 车端只有短时局部轨迹，路口内部无固定参照且车流受拥堵/绕行影响；静态道路标线（停止线、斑马线、箭头）刚性稳定。通过车端将局部 `TrafficFlowLayer` 与 `25×25m` 静态子图刚性绑定，云端只需配准静态点云再把同一个 `T_align` 施加到车流即可。",
@@ -964,7 +964,7 @@ def main() -> None:
         "gtx1650_mean_ms": float(m_geo["latency_mean_ms"]),
         "gtx1650_fps": geo_fps,
         "peak_infer_vram_mib": float(m_geo["peak_vram_mib"]),
-        "paper2_p5000_ref_fps": 20.0,
+        "workstation_p5000_ref_fps": 20.0,
         "fleet_capacity_at_5s": float(geo_fps * 5.0),
     }
 

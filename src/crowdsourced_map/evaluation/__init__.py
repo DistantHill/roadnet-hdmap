@@ -1,4 +1,4 @@
-"""Evaluation metrics matching Paper 2 Sec IV and Paper 1 (RoadMap)."""
+"""Quantitative evaluation metrics for L2-A contour storage and L2-B topology accuracy."""
 
 from crowdsourced_map.evaluation.metrics import (
     TrajectoryErrorMetrics,

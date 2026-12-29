@@ -1,4 +1,4 @@
-"""Pure-geometry, unsupervised intersection topology generation (Paper 2 Sec III-C)."""
+"""L2-B pure-geometry, unsupervised intersection topology generation."""
 
 from crowdsourced_map.topology.flow_grouping import (
     FlowGroupingConfig,

@@ -1,11 +1,11 @@
-"""Paper 2 Sec III-C (2): Traffic-flow truncation and MeanShift endpoint grouping.
+"""L2-B Step 2: Traffic-flow truncation and MeanShift endpoint grouping.
 
 1. Truncate every aligned vehicle trajectory using the Intersection Polygon:
    - Exact boundary crossing entry point -> start point (inward flow).
    - Exact boundary crossing exit point -> end point (outward flow).
 2. Cluster start points into node set ``S`` and end points into node set ``E``
    via ``MeanShift(bandwidth=3.0)`` (3m lane-width prior, NO preset cluster count K).
-3. Interview enhancement: optional heading-aware feature vector
+3. Heading-aware 4D endpoint feature vector
    ``(x, y, w * cos_theta, w * sin_theta)`` to cleanly separate opposing or
    closely adjacent lanes (e.g., U-turn entry vs opposite exit lane).
 """
@@ -28,7 +28,7 @@ from crowdsourced_map.topology.intersection_polygon import (
 class FlowGroupingConfig:
     """Parameters for polygon truncation and MeanShift clustering."""
 
-    meanshift_bandwidth_m: float = 3.0  # 3m lane-width prior (Paper 2 Sec III-C)
+    meanshift_bandwidth_m: float = 3.0  # 3m lane-width prior
     use_heading_aware_clustering: bool = True
     heading_feature_weight: float = 1.5
     min_inside_points: int = 3

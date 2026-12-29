@@ -1,4 +1,4 @@
-# Core CPU dependencies for all 3 interview demos
+# Core CPU dependencies for L2-A, L2-B, and SD-to-3D procedural benchmark
 numpy>=1.24
 scipy>=1.10
 scikit-learn>=1.3
@@ -9,6 +9,6 @@ matplotlib>=3.7
 pyyaml>=6.0
 pytest>=7.4
 
-# Optional GPU inference (run on AutoDL, NOT required locally):
-# Geometric Transformer (CVPR 2022): https://github.com/qinzheng93/GeoTransformer
-# Export aligned 4x4 transform matrix as .npy and pass to GeoTransformerPrecomputedAligner.
+# Optional CUDA acceleration for L2-B SemanticGeoTransformer & GPU-batched ICP:
+# Install PyTorch matching your local CUDA runtime (https://pytorch.org/get-started/locally/), e.g.:
+#   pip install torch --index-url https://download.pytorch.org/whl/cu121

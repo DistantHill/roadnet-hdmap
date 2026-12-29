@@ -1,8 +1,8 @@
-"""Paper 2 Sec III-C (3)-(4): Binary adjacency matrix A_mn and Medoid reference path.
+"""L2-B Steps 3-4: Binary adjacency matrix A_mn and Medoid reference path.
 
 - Constructs binary adjacency matrix ``A_mn`` where ``A_ij = 1`` indicates a
   valid traffic-flow connection from start node ``S_i`` to end node ``E_j``.
-- Interview improvements:
+- Robustness enhancements:
   1. ``min_flow_support`` count filter to suppress rare illegal lane-change noise.
   2. Exponential time decay ``exp(-ln(2) * age_days / half_life_days)`` so
      outdated paths decay cleanly after road construction / channelization changes.

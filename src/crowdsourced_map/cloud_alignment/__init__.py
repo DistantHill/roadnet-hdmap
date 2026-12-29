@@ -1,4 +1,4 @@
-"""On-cloud submap alignment (Paper 2 Sec III-B)."""
+"""L2-B cloud SE(2) semantic submap alignment."""
 
 from crowdsourced_map.cloud_alignment.submap_aligner import (
     AlignmentResult,

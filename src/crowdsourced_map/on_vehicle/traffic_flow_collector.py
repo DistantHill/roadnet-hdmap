@@ -1,4 +1,4 @@
-"""Paper 2 Sec III-A: On-vehicle TrafficFlowLayer collection & submap packaging.
+"""L2-B on-vehicle TrafficFlowLayer collection & 25m x 25m submap packaging.
 
 Reuses the 0.1m local semantic map (25m x 25m window every ~5s, NO RTK-GPS,
 meter-level GPS only) and rigidly binds filtered ego + surrounding vehicle

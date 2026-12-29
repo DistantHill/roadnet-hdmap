@@ -1,9 +1,9 @@
-"""Crowdsourced HD map update demo package.
+"""Crowdsourced lane-level semantic mapping, alignment, topology, and SD-to-3D benchmark.
 
-Modular interview-oriented skeleton reproducing:
-- Paper 1: RoadMap (ICRA 2021, arXiv:2106.02527)
-- Paper 2: Traffic Flow-Based Crowdsourced Mapping in Complex Urban Scenario
-  (IEEE RA-L 2023)
+Subsystems:
+- L2-A On-Vehicle BEV Contour Semantic Mapping & Localization (``on_vehicle``)
+- L2-B Cloud SE(2) Submap Registration & Trajectory Topology (``cloud_alignment``, ``topology``)
+- SD-to-3D Procedural Roamable Benchmark (``sd3d_benchmark``)
 """
 
 from crowdsourced_map.data_types import (

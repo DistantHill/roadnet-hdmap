@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "crowdsourced-map-demo"
-version = "0.1.0"
-description = "Interview-oriented modular skeleton reproducing RoadMap (ICRA 2021) and Traffic Flow-Based Crowdsourced Mapping (IEEE RA-L 2023)."
+version = "0.2.0"
+description = "Unified crowdsourced road mapping & 3D procedural benchmark: L1 C++20 macro SD-Map engine, L2-A BEV contour semantic mapping & EKF localization, and L2-B CUDA SE(2) submap registration & trajectory topology."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -25,10 +25,9 @@ dev = [
     "pytest>=7.4",
     "ruff>=0.4",
 ]
-
-# GeoTransformer (CVPR 2022, qinzheng93/GeoTransformer) requires CUDA + PyTorch
-# and is intended to run on a remote GPU (e.g. AutoDL), exporting T_align.npy
-# for GeoTransformerPrecomputedAligner on local CPU.
+cuda = [
+    "torch>=2.1",
+]
 
 [tool.setuptools.packages.find]
 where = ["src"]

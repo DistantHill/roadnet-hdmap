@@ -1,4 +1,4 @@
-"""Paper 2 Sec III-B: On-cloud semantic submap alignment.
+"""L2-B Cloud SE(2) semantic submap alignment.
 
 Aligns a 25m x 25m local semantic point cloud against a 50m x 50m global
 semantic reference cloud to eliminate meter-level GPS drift, then applies the
@@ -10,7 +10,7 @@ Provided aligners:
 - ``SemanticIcpAligner``: local CPU ICP baseline (Open3D or NumPy fallback).
 - ``FpfhRansacIcpAligner``: classical global Open3D FPFH + RANSAC + fine ICP.
 - ``SemanticGeoTransformerAligner``: CUDA PyTorch ``SemanticGeoTransformer``
-  (CVPR 2022) tailored for semantic road-marking submaps on ``cuda:0``.
+  tailored for semantic road-marking submaps on ``cuda:0``.
 - ``GeoTransformerPrecomputedAligner``: loads a 4x4 ``T_align.npy`` matrix
   exported from GPU inference for offline CPU replay.
 """
@@ -321,7 +321,7 @@ class FpfhRansacIcpAligner(BaseSubmapAligner):
 
 
 class SemanticGeoTransformerAligner(BaseSubmapAligner):
-    """Wraps ``SemanticGeoTransformerRunner`` (CVPR 2022) in the ``BaseSubmapAligner`` API."""
+    """Wraps ``SemanticGeoTransformerRunner`` in the ``BaseSubmapAligner`` API."""
 
     def __init__(self, runner, top_k_correspondences: int = 44) -> None:
         self.runner = runner
@@ -351,7 +351,7 @@ class SemanticGeoTransformerAligner(BaseSubmapAligner):
 
 
 class GeoTransformerPrecomputedAligner(BaseSubmapAligner):
-    """Loads a precomputed 4x4 ``T_align`` exported by GeoTransformer (CVPR 2022)."""
+    """Loads a precomputed 4x4 ``T_align`` exported by SemanticGeoTransformer."""
 
     def __init__(self, transform_npy_path: Optional[str | Path] = None) -> None:
         self.transform_npy_path = Path(transform_npy_path) if transform_npy_path else None

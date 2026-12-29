@@ -4,9 +4,9 @@ Generates:
 1. Binary glTF 2.0 3D scene meshes (j1_asymmetric_uturn.glb, j2_oblique_canyon.glb,
    j3_construction_zone.glb)
 2. Offline zero-CDN interactive 3D WebGL viewer (sd3d_roam_viewer.html)
-3. Full L2 metrics JSON (sd3d_metrics_summary.json) running RoadMap ICRA 2021,
-   GTX 1650 CUDA SemanticGeoTransformer CVPR 2022, and Traffic Flow RA-L 2023
-   plus 3 controllable degradation knob sweeps
+3. Full L2 metrics JSON (sd3d_metrics_summary.json) running L2-A BEV contour
+   mapping & localization, L2-B CUDA SemanticGeoTransformer registration, and
+   trajectory topology extraction plus 3 controllable degradation knob sweeps
 4. Four publication-grade 220 DPI Reid Lab Light figures (fig_p2_1..4.png)
 """
 
@@ -631,7 +631,7 @@ def plot_fig_p2_4(
     fig, axes = plt.subplots(1, 3, figsize=(18.0, 5.2))
     fig.subplots_adjust(wspace=0.30)
 
-    # Panel (a): Sweep A — Camera Pitch Jitter x Paint Wear -> RoadMap Voxel IoU & Lat Error
+    # Panel (a): Sweep A — Camera Pitch Jitter x Paint Wear -> L2-A Voxel IoU & Lat Error
     ax = axes[0]
     sa = sweeps["sweep_a_pitch_wear"]
     wear_vals = sorted({r["paint_wear"] for r in sa})
@@ -737,7 +737,7 @@ def main() -> None:
         out_dir / "sd3d_roam_viewer.html",
     )
 
-    print("[3/5] Running RoadMap closed loop (J2 220m canyon + J3 construction redraw)...", flush=True)
+    print("[3/5] Running L2-A BEV contour closed loop (J2 220m canyon + J3 construction redraw)...", flush=True)
     j2_res = run_j2_canyon_roadmap(scene_j2, seed=2027)
     print(f"      J2 done: canyon PGO {j2_res['metrics']['pgo_rmse_odom_canyon_m']}->{j2_res['metrics']['pgo_rmse_opt_canyon_m']} m, {j2_res['metrics']['kb_per_km']} KB/km", flush=True)
     j3_res = run_j3_construction_redraw(scene_j3, seed=2028)

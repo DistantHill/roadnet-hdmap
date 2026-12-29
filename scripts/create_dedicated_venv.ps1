@@ -11,7 +11,7 @@ param(
     [ValidateSet("uv", "conda", "venv")]
     [string]$Tool = "uv",
     [string]$EnvName = "crowdsourced_map",
-    [string]$PythonVersion = "3.12"
+    [string]$PythonVersion = "3.11"
 )
 
 $ErrorActionPreference = "Stop"

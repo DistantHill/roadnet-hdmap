@@ -8,15 +8,22 @@ __pycache__/
 dist/
 build/
 
+# C++ build artifacts
+cpp/build/
+CMakeCache.txt
+CMakeFiles/
+.cmake/
+
 # IDE & OS
 .vscode/
 .idea/
 .DS_Store
 Thumbs.db
 
-# Raw datasets & temporary renders
-data/
-datasets/
+# Raw datasets & temporary renders (anchored to repo root so src/crowdsourced_map/datasets/*.py stays tracked)
+/data/
+/datasets/
+/datasets_bundle/
 *.parquet
 *.feather
 *.zip

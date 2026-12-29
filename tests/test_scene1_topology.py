@@ -1,4 +1,4 @@
-"""Unit & integration tests for full Scene 1 (Paper 2 Sec III-C & IV reproduction)."""
+"""Unit & integration tests for L2-B intersection topology extraction."""
 
 from __future__ import annotations
 

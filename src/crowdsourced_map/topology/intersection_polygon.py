@@ -1,4 +1,4 @@
-"""Paper 2 Sec III-C (1): Intersection Polygon extraction (pure geometry).
+"""L2-B Step 1: Intersection Polygon extraction (pure geometry).
 
 Around the SD-map rough seed point:
 1. Run DBSCAN on ``crosswalk`` semantic points (convex polygon fit).

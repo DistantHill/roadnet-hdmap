@@ -1,4 +1,4 @@
-"""PyTorch CUDA GPU-batched Semantic ICP for fleet-scale RoadMap localization.
+"""PyTorch CUDA GPU-batched Semantic ICP for fleet-scale L2-A BEV localization.
 
 Executes B parallel per-frame planar SE(2) Semantic ICP alignments on GPU
 (designed for RTX 5090 / CUDA, with safe CPU fallback when CUDA is absent):

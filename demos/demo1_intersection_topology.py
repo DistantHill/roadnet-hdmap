@@ -1,4 +1,4 @@
-"""Demo 1: Full Scene 1 reproduction of Paper 2 (IEEE RA-L 2023) Sec III-C & IV.
+"""Demo 1: L2-B Intersection Topology Extraction & Bulb-Shape U-Turn Benchmark.
 
 Experiments:
 - Exp A: Controlled 4-way complex island intersection (100+ trips, Ackermann
@@ -19,7 +19,7 @@ Outputs saved to ``outputs/scene1/``:
 - ``fig4_ablation_noise_and_decay.png``
 - ``fig5_real_dataset_intersection.png`` (when AV2 dataset is present)
 - ``scene1_metrics_summary.json``
-- ``scene1_report.md`` (Chinese engineering & interview report)
+- ``scene1_report.md`` (engineering benchmark report)
 """
 
 from __future__ import annotations
@@ -330,7 +330,7 @@ def _save_fig1_pipeline_4steps(
         ax.set_ylabel("Y (m)")
         ax.grid(True, alpha=0.2)
 
-    fig.suptitle("Paper 2 Sec III-C: Pure-Geometry Intersection Topology Pipeline", fontsize=14, fontweight="bold")
+    fig.suptitle("L2-B: Pure-Geometry Intersection Topology Pipeline", fontsize=14, fontweight="bold")
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
 
@@ -409,7 +409,7 @@ def _save_fig2_bulb_uturn_vs_rule(
 
     ov = table2["overall"]  # type: ignore[assignment]
     fig.suptitle(
-        f"Paper 2 Fig. 8-9 / Table II: Proposed Medoid ({ov['medoid_ade_5m_m']:.2f}m ADE) "
+        f"L2-B Reference Path Accuracy: Proposed Medoid ({ov['medoid_ade_5m_m']:.2f}m ADE) "
         f"vs Rigid Rule Baseline ({ov['rule_ade_5m_m']:.2f}m ADE)",
         fontsize=12.5,
         fontweight="bold",
@@ -452,7 +452,7 @@ def _save_fig3_trips_evolution(
         ax.set_ylabel("Y (m)")
         ax.grid(True, alpha=0.2)
 
-    fig.suptitle("Paper 2 Table III: Crowdsourced Topology Evolution (5 -> 50 -> 100 Trips)", fontsize=13, fontweight="bold")
+    fig.suptitle("L2-B: Crowdsourced Topology Evolution (5 -> 50 -> 100 Trips)", fontsize=13, fontweight="bold")
     fig.savefig(out_path, bbox_inches="tight")
     plt.close(fig)
 
@@ -531,8 +531,8 @@ def _save_fig4_ablation(
     w = 0.34
     b_vals = [float(base_metrics["precision"]), float(base_metrics["recall"]), float(base_metrics["f1"])]
     i_vals = [float(imp_metrics["precision"]), float(imp_metrics["recall"]), float(imp_metrics["f1"])]
-    r1 = ax.bar(x - w / 2, b_vals, w, label="Baseline (Paper 2 Raw)", color="#EF5350")
-    r2 = ax.bar(x + w / 2, i_vals, w, label="Improved (Interview+)", color="#26A69A")
+    r1 = ax.bar(x - w / 2, b_vals, w, label="Baseline (Position-Only)", color="#EF5350")
+    r2 = ax.bar(x + w / 2, i_vals, w, label="L2-B Anti-Noise (Heading+Decay)", color="#26A69A")
     for rects in (r1, r2):
         for rect in rects:
             h = rect.get_height()
@@ -628,15 +628,15 @@ def _write_scene1_report(out_path: Path, summary: Dict[str, object]) -> None:
 
     uturn_stats = t2["per_movement"].get("W_uturn_W", {})
     lines = [
-        "# Scene 1 复现报告：复杂路口众包拓扑生成与灯泡形掉头（Paper 2, IEEE RA-L 2023）",
+        "# L2-B 场景评测报告：复杂路口众包拓扑生成与灯泡形掉头",
         "",
         "## 1. 实验概览",
         "",
-        "本报告完整复现 **Tong Qin et al., *Traffic Flow-Based Crowdsourced Mapping in Complex Urban Scenario* (IEEE RA-L 2023)** 第 III-C 节与第 IV 节核心纯几何、无监督聚类链路（**无端到端神经网络中心线预测、无贝塞尔拓扑拟合**）：",
+        "本报告评测 **L2-B 纯几何、无监督路口拓扑提取链路**（无需端到端神经网络中心线预测与贝塞尔拓扑拟合）：",
         "",
         "1. **Intersection Polygon 提取**：围绕 SD 种子点对 `crosswalk` 与 `stop_line` 做 `DBSCAN` 聚类，合并后取 `ConvexHull`。",
         "2. **交通流截断与 `MeanShift` 端口聚类**：精确求解轨迹与多边形边界交点（驶入 = 起点 `S`，驶出 = 终点 `E`），使用 `MeanShift(bandwidth=3.0)`（3m 车道宽度先验，无需预设 `K`），对比改进版 `(x, y, w_h*cosθ, w_h*sinθ)` 航向感知聚类。",
-        "3. **二值邻接矩阵 `A_mn` + 工程消融改进**：对比论文基线（`count >= 1`）与面试改进版（`min_flow_support` 过滤 5% 非法变道噪点 + 指数时间衰减淘汰施工封闭旧转向）。",
+        "3. **二值邻接矩阵 `A_mn` + 抗噪消融**：对比无过滤基线（`count >= 1`）与抗噪版本（`min_flow_support` 过滤 5% 非法变道噪点 + 指数时间衰减淘汰施工封闭旧转向）。",
         "4. **Medoid 拟人参考线**：选取簇内到其余真实轨迹距离之和最小的真实轨迹，并与刚性规则 Hermite 连接基线做 Table II 对比。",
         "",
         "---",
@@ -701,13 +701,13 @@ def _write_scene1_report(out_path: Path, summary: Dict[str, object]) -> None:
             "",
             "## 4. 可视化产物清单",
             "",
-            "- `fig1_pipeline_4steps.png`：论文 Fig. 6 四步几何流水线（Polygon → 截断 → MeanShift → `A_mn` + Medoid）",
-            "- `fig2_bulb_uturn_vs_rule.png`：论文 Fig. 8/9 & Table II（灯泡形掉头/左转/右转：人类车流 vs 刚性规则 vs Medoid）",
-            "- `fig3_trips_evolution_5_50_100.png`：论文 Table III（5 → 50 → 100 趟拓扑完善过程）",
-            "- `fig4_ablation_noise_and_decay.png`：面试改进消融（基线噪点/过期边 vs 航向+支持度+时间衰减过滤）",
+            "- `fig1_pipeline_4steps.png`：L2-B 四步几何流水线（Polygon → 截断 → MeanShift → `A_mn` + Medoid）",
+            "- `fig2_bulb_uturn_vs_rule.png`：灯泡形掉头/左转/右转参考线对比（真实车流 vs 刚性规则 vs Medoid）",
+            "- `fig3_trips_evolution_5_50_100.png`：多趟拓扑收敛曲线（5 → 50 → 100 趟）",
+            "- `fig4_ablation_noise_and_decay.png`：抗噪消融（位置基线 vs 航向+支持度+时间衰减过滤）",
             "- `fig5_real_dataset_intersection.png`：Argoverse-2 真实复杂路口验证",
             "",
-            "## 5. 面试亮点速记",
+            "## 5. 核心工程要点",
             "",
             "- **为什么不用 K-Means 或曲线拟合？** 路口进出口车道数未知，3m 车道先验的 `MeanShift` 无需预设 `K`；掉头/大转弯满足阿克曼最小转弯半径，刚性规则曲线会切内弯或丢失外扩“灯泡形”特征，而 **Medoid** 直接从真实观测轨迹中挑选代表路径，天然可行驶且无需参数拟合。",
             "- **如何抗噪与适应道路施工？** 基线 `A_ij >= 1` 会被 5% 非法变道污染、且永久保留已封闭转向；引入 **`min_flow_support`** + **`(x, y, cosθ, sinθ)` 航向特征** + **指数时间衰减 `exp(-ln2·age/half_life)`** 可将误报边清零并自动淘汰旧拓扑。",
@@ -719,7 +719,7 @@ def _write_scene1_report(out_path: Path, summary: Dict[str, object]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Demo 1: Full Scene 1 Paper 2 intersection topology & Bulb-shape U-turn reproduction."
+        description="Demo 1: L2-B intersection topology extraction & Bulb-shape U-turn benchmark."
     )
     parser.add_argument("--seed", type=int, default=42, help="Synthetic scene random seed.")
     parser.add_argument("--bandwidth", type=float, default=3.0, help="MeanShift bandwidth (m).")

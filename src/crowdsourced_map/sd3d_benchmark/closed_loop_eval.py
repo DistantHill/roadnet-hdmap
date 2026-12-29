@@ -1,8 +1,8 @@
 """End-to-end L2 closed-loop benchmark on Scheme A 3D front-camera frames.
 
 Connects our procedural 3D intersections & Ackermann vehicles directly into
-existing Paper 1 (RoadMap ICRA 2021) and Paper 2 (Traffic Flow RA-L 2023 +
-GTX 1650 CUDA SemanticGeoTransformer CVPR 2022) operators, plus 3 controlled
+L2-A (BEV contour mapping, SE(2) PGO & EKF localization) and L2-B (CUDA
+SemanticGeoTransformer alignment & trajectory topology) operators, plus 3 controlled
 benchmark degradation knob sweeps:
 - Sweep A: Camera Pitch Jitter (0..1.2 deg) x Paint Wear (0..50%) -> Voxel IoU & Lat Error
 - Sweep B: Non-RTK GPS Drift (0.8..4.5 m) -> Raw GPS vs ICP vs CUDA GeoTransformer RR & F1
@@ -180,7 +180,7 @@ def run_j2_canyon_roadmap(
     scene_j2: ProceduralScene3D,
     seed: int = 2027,
 ) -> Dict[str, object]:
-    """Run RoadMap (ICRA 2021) end-to-end on the J2 220m oblique urban canyon."""
+    """Run L2-A BEV contour mapping & localization end-to-end on the J2 oblique urban canyon."""
     rng = np.random.default_rng(seed)
     canyon_trip = simulate_canyon_corridor_trip(scene_j2, seed=seed)
     ipm_cfg = IpmConfig(roi_length_m=12.0, roi_width_m=8.0, voxel_size_m=0.1)
@@ -366,7 +366,7 @@ def run_j3_construction_redraw(
     old_only_pts = wz_pre.points[d_old_to_con > 0.60]
 
     # Vote ALL 5 classes (including GROUND asphalt!) so observing bare repaved asphalt
-    # physically overwrites obsolete pre-construction lane dividers (RoadMap Sec IV-D)!
+    # physically overwrites obsolete pre-construction lane dividers via 5-class voting!
     vox_decay = SemanticVoxelMap(voxel_size_m=0.1, min_vote_count=1.0)
     vox_static = SemanticVoxelMap(voxel_size_m=0.1, min_vote_count=1.0)
     history: List[Dict[str, float]] = []
@@ -494,7 +494,7 @@ def _build_local_submap_packets_from_3d_cam(
     fleet_base = fleet_vox.export_point_cloud(exclude_ground=True).crop_xy((0.0, 0.0), 46.0)
 
     for tr in chosen:
-        # Combine ego trip's own 3D front-cam IPM observation with local fleet context tile (Paper 2 Sec III-A 4-class submap)
+        # Combine ego trip's own 3D front-cam IPM observation with local fleet context tile (L2-B 4-class submap)
         obs_list, poses_l, _ = _render_trip_ipm_frames(scene, tr, stride=stride, ipm_cfg=ipm_cfg, rng=rng, pixel_stride=3)
         vox = SemanticVoxelMap(voxel_size_m=0.20, min_vote_count=1.0)
         for cld, p in zip(obs_list, poses_l):
@@ -550,7 +550,7 @@ def _evaluate_topology_from_flows(
     min_support: int = 2,
     half_life_days: float = 10.0,
 ) -> Dict[str, object]:
-    """Run Paper 2 Sec III-C topology extraction and match against semantic edge labels."""
+    """Run L2-B geometry-driven topology extraction and match against semantic edge labels."""
     poly = extract_intersection_polygon(global_map, seed_xy=(0.0, 0.0), config=PolygonExtractionConfig(search_window_m=52.0))
     trunc = truncate_flows_by_polygon(flows, poly, min_inside_points=3)
     grp_cfg = FlowGroupingConfig(
@@ -778,7 +778,7 @@ def run_benchmark_knob_sweeps(
     prefer_cuda: bool = True,
 ) -> Dict[str, object]:
     """Run all 3 controlled benchmark degradation knob sweeps."""
-    # --- Sweep A: Camera Pitch Jitter x Paint Wear -> RoadMap Voxel IoU & EKF Lateral Error ---
+    # --- Sweep A: Camera Pitch Jitter x Paint Wear -> L2-A Voxel IoU & EKF Lateral Error ---
     pitch_levels = [0.0, 0.4, 0.8, 1.2]
     wear_levels = [0.0, 0.25, 0.50]
     canyon_trip: SimulatedTrip = j2_artifacts["canyon_trip"]  # type: ignore

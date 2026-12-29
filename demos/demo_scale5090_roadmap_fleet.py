@@ -1,6 +1,6 @@
-"""Large-Scale Multi-Corridor RoadMap Fleet Compression & Localization Benchmark (RTX 5090).
+"""Large-Scale Multi-Corridor L2-A Fleet Compression & Localization Benchmark.
 
-Runs Paper 1 (RoadMap, ICRA 2021, arXiv:2106.02527) at fleet scale across:
+Runs L2-A BEV contour compression & localization at multi-city fleet scale across:
 1. ALL 29 real Argoverse-2 sensor/val urban driving corridors (real ego poses,
    real calibrated ring_front_center camera, real HD-map lane markings & crosswalks).
 2. Real Japanese urban road network from Kashiwanoha Lanelet2 HD map
@@ -50,8 +50,8 @@ from crowdsourced_map.on_vehicle.pose_graph_ekf import (
 )
 
 
-PAPER1_REF = {
-    "citation": "Qin et al., RoadMap, ICRA 2021 (arXiv:2106.02527)",
+L2A_FLEET_REF = {
+    "description": "Lightweight BEV contour mapping & localization target",
     "map_size_kb_per_km": 36.0,
     "compression_ratio": 21.2,
     "vision_table1": {
@@ -388,7 +388,7 @@ def _plot_fig1_compression(
     vals = [float(r["kb_per_km"]) for r in all_recs]
     cols = [CITY_COLORS.get(str(r["city"]), "#666666") for r in all_recs]
     ax.bar(x, vals, color=cols, alpha=0.88, width=0.76)
-    ax.axhline(36.0, color="#d62728", ls="--", lw=1.7, label="Paper 1 target (36.0 KB/km)")
+    ax.axhline(36.0, color="#d62728", ls="--", lw=1.7, label="Budget target (36.0 KB/km)")
     mean_v = float(np.mean(vals))
     ax.axhline(mean_v, color="#111111", ls=":", lw=1.5, label=f"AV2 mean ({mean_v:.1f} KB/km)")
     ax.set_xticks(x[::3])
@@ -431,7 +431,7 @@ def _plot_fig1_compression(
     for idx, (g, c) in enumerate(zip(groups, g_cols), start=1):
         jit = rng.uniform(-0.14, 0.14, size=len(g))
         ax.scatter(np.full(len(g), idx) + jit, g, s=16, color=c, alpha=0.85, edgecolors="white", linewidths=0.4)
-    ax.axhline(36.0, color="#d62728", ls="--", lw=1.5, label="Paper 1 (36 KB/km)")
+    ax.axhline(36.0, color="#d62728", ls="--", lw=1.5, label="Budget (36 KB/km)")
     ax.set_xticks(range(1, len(groups) + 1))
     ax.set_xticklabels(g_labels, fontsize=7.8)
     ax.set_ylabel("Map storage [KB / km]")
@@ -453,7 +453,7 @@ def _plot_fig1_compression(
             alpha=0.85,
             label="Kashiwanoha tiles",
         )
-    ax.axvline(21.2, color="#d62728", ls="--", lw=1.5, label="Paper 1 ratio (~21.2x)")
+    ax.axvline(21.2, color="#d62728", ls="--", lw=1.5, label="Target ratio (~21.2x)")
     av2_ratios = [float(r["ratio_vs_raw_cloud_f32"]) for r in av2_records]
     av2_ious = [float(r["voxel_iou"]) * 100.0 for r in av2_records]
     ax.text(
@@ -504,7 +504,7 @@ def _plot_fig2_fleet_cdf(
             xs, ys = _compute_cdf(vals)
             p90 = float(np.percentile(vals, 90))
             ax.plot(xs, ys, color=col, ls=ls, lw=lw, label=f"{mlabel} (90%: {p90:.3f})")
-        ax.axvline(p1_p90, color="#1f77b4", ls=":", lw=1.7, label=f"Paper 1 Table I 90% ({p1_p90})")
+        ax.axvline(p1_p90, color="#1f77b4", ls=":", lw=1.7, label=f"Target 90% ({p1_p90})")
         ax.axhline(0.90, color="#666666", ls=":", lw=0.9, alpha=0.6)
         ekf_p90 = float(np.percentile(fleet_errs["icp_ekf"][k], 90))
         ax.set_xlim(0.0, max(xlim_cap, ekf_p90 * 1.65))
@@ -580,7 +580,7 @@ def _plot_fig3_observability_and_gpu(
     ]:
         xs, ys = _compute_cdf(vals)
         ax.plot(xs, ys, color=col, ls=ls, lw=2.1, label=f"{lbl}\n  mean={np.mean(vals):.3f}m, p90={np.percentile(vals, 90):.3f}m")
-    ax.axvline(0.092, color="#2ca02c", ls=":", lw=1.6, label="Paper 1 y p90 (0.092m)")
+    ax.axvline(0.092, color="#2ca02c", ls=":", lw=1.6, label="Target y p90 (0.092m)")
     ax.axhline(0.90, color="#666666", ls=":", lw=0.9)
     ax.set_xlim(0.0, max(0.35, float(np.percentile(cw_errs["y"], 95)) * 1.25, float(np.percentile(lo_errs["y"], 95)) * 1.25))
     ax.set_ylim(0.0, 1.03)
@@ -676,7 +676,7 @@ def _plot_fig4_gallery(
             ax.set_xlabel("Local X [m]", fontsize=8.4)
 
     fig.suptitle(
-        "Real Argoverse-2 Corridor Gallery (4×2): Decompressed 0.1m RoadMap + Localized ICP+EKF Trajectories",
+        "Real Argoverse-2 Corridor Gallery (4×2): Decompressed 0.1m L2-A BEV Map + Localized ICP+EKF Trajectories",
         fontsize=12.4,
         fontweight="bold",
         y=0.985,
@@ -697,11 +697,11 @@ def _write_chinese_report(summary: Dict[str, object], report_path: Path) -> None
     parity = gpu.get("parity_vs_cpu_bs64", {}) if gpu.get("available") else {}
 
     lines = [
-        "# RTX 5090 大规模多路段 RoadMap 车队级压缩与定位基准报告",
+        "# L2-A 大规模多路段车队级轮廓压缩与定位基准报告",
         "",
         "## 1. 摘要与实验边界",
         "",
-        f"本报告在 **{gpu.get('gpu_name', 'GPU')}** 上对论文 1 **RoadMap (ICRA 2021, arXiv:2106.02527)** 进行了跨城市、多路段车队级规模化评测：",
+        f"本报告在 **{gpu.get('gpu_name', 'GPU')}** 上对 **L2-A BEV 轮廓语义建图与定位流水线** 进行了跨城市、多路段车队级规模化评测：",
         f"- **真实开源道路规模**：共评测 **{agg['num_logs']} 条 Argoverse-2 `val` 真实城市场景路段**（覆盖 `{', '.join(agg['cities'])}` 等城市，累计真实行驶里程 **`{agg['total_road_length_km']:.2f} km`**，累计相机帧 **`{agg['total_frames']:,}` 帧**）"
         + (
             f"，并额外对日本 **Kashiwanoha Lanelet2** 真实高精度地图切片（**`{kash['num_tiles']}`** 个区块，估算路面里程 **`{kash['total_est_road_length_km']:.2f} km`**）执行相同的 `0.1m` 轮廓压缩与解压评测。"
@@ -712,7 +712,7 @@ def _write_chinese_report(summary: Dict[str, object], report_path: Path) -> None
         "",
         "## 2. 跨城市 29 路段轮廓压缩与恢复统计",
         "",
-        "| 指标 | 均值 | 中位数 | P10–P90 | 最小值–最大值 | 论文 1 目标 |",
+        "| 指标 | 均值 | 中位数 | P10–P90 | 最小值–最大值 | 预算目标 |",
         "| :--- | :---: | :---: | :---: | :---: | :---: |",
         f"| 压缩存储 (`KB/km`) | **{cs['kb_per_km']['mean']:.2f}** | {cs['kb_per_km']['median']:.2f} | {cs['kb_per_km']['p10']:.2f}–{cs['kb_per_km']['p90']:.2f} | {cs['kb_per_km']['min']:.2f}–{cs['kb_per_km']['max']:.2f} | 36.0 |",
         f"| 压缩比 (vs Raw 3D Cloud) | **{cs['ratio_vs_raw_cloud_f32']['mean']:.1f}×** | {cs['ratio_vs_raw_cloud_f32']['median']:.1f}× | {cs['ratio_vs_raw_cloud_f32']['p10']:.1f}–{cs['ratio_vs_raw_cloud_f32']['p90']:.1f}× | {cs['ratio_vs_raw_cloud_f32']['min']:.1f}–{cs['ratio_vs_raw_cloud_f32']['max']:.1f}× | ~21.2× |",
@@ -737,9 +737,9 @@ def _write_chinese_report(summary: Dict[str, object], report_path: Path) -> None
             f"| Raw Odometry | {ls['raw_odometry']['x']['mean']:.3f} / {ls['raw_odometry']['x']['p90']:.3f} | {ls['raw_odometry']['y']['mean']:.3f} / {ls['raw_odometry']['y']['p90']:.3f} | {ls['raw_odometry']['yaw']['mean']:.2f} / {ls['raw_odometry']['yaw']['p90']:.2f} |",
             f"| Semantic ICP only | {ls['icp_only']['x']['mean']:.3f} / {ls['icp_only']['x']['p90']:.3f} | {ls['icp_only']['y']['mean']:.3f} / {ls['icp_only']['y']['p90']:.3f} | {ls['icp_only']['yaw']['mean']:.2f} / {ls['icp_only']['yaw']['p90']:.2f} |",
             f"| **Semantic ICP + EKF** | **{ls['icp_ekf']['x']['mean']:.3f} / {ls['icp_ekf']['x']['p90']:.3f}** | **{ls['icp_ekf']['y']['mean']:.3f} / {ls['icp_ekf']['y']['p90']:.3f}** | **{ls['icp_ekf']['yaw']['mean']:.2f} / {ls['icp_ekf']['yaw']['p90']:.2f}** |",
-            "| Paper 1 Vision (Table I) | 0.043 / 0.104 | 0.040 / 0.092 | 0.124 / 0.240 |",
+            "| Vision Reference Target | 0.043 / 0.104 | 0.040 / 0.092 | 0.124 / 0.240 |",
             "",
-            "### 3.1 纵向可观性定量分层（核心面试结论）",
+            "### 3.1 纵向可观性定量分层",
             "",
             f"- **斑马线 / 纵向特征可见帧**（`n={obs['crosswalk_roi']['count']}`）：纵向 `|x|` Mean/P90 = **`{obs['crosswalk_roi']['x']['mean']:.3f} / {obs['crosswalk_roi']['x']['p90']:.3f} m`**，横向 `|y|` Mean/P90 = **`{obs['crosswalk_roi']['y']['mean']:.3f} / {obs['crosswalk_roi']['y']['p90']:.3f} m`**，航向 `|yaw|` Mean/P90 = **`{obs['crosswalk_roi']['yaw']['mean']:.2f} / {obs['crosswalk_roi']['yaw']['p90']:.2f}°`**。",
             f"- **纯车道线直道帧**（`n={obs['lane_only']['count']}`）：纵向 `|x|` Mean/P90 = **`{obs['lane_only']['x']['mean']:.3f} / {obs['lane_only']['x']['p90']:.3f} m`**，横向 `|y|` Mean/P90 = **`{obs['lane_only']['y']['mean']:.3f} / {obs['lane_only']['y']['p90']:.3f} m`**，航向 `|yaw|` Mean/P90 = **`{obs['lane_only']['yaw']['mean']:.2f} / {obs['lane_only']['yaw']['p90']:.2f}°`**。",
@@ -774,7 +774,7 @@ def _write_chinese_report(summary: Dict[str, object], report_path: Path) -> None
 
 def main() -> None:
     parser = argparse.ArgumentParser(
-        description="Large-scale multi-corridor RoadMap fleet benchmark (RTX 5090)."
+        description="Large-scale multi-corridor L2-A BEV contour fleet benchmark."
     )
     parser.add_argument("--av2-val-dir", type=str, default="/data/datasets/Argoverse-2/sensor/val")
     parser.add_argument("--kashiwanoha-osm", type=str, default="/data/datasets/kashiwanoha_hd_sd_map/lanelet2_map.osm")
@@ -795,7 +795,7 @@ def main() -> None:
     out_dir.mkdir(parents=True, exist_ok=True)
     av2_root = Path(args.av2_val_dir)
     log_dirs = sorted(p for p in av2_root.iterdir() if p.is_dir()) if av2_root.exists() else []
-    print(f"[Scale5090 RoadMap] Scanning {len(log_dirs)} Argoverse-2 val logs in {av2_root}...")
+    print(f"[Scale5090 L2-A] Scanning {len(log_dirs)} Argoverse-2 val logs in {av2_root}...")
 
     av2_records: List[Dict[str, object]] = []
     fleet_errs: Dict[str, Dict[str, List[np.ndarray]]] = {
@@ -958,14 +958,14 @@ def main() -> None:
     kash_records: List[Dict[str, object]] = []
     osm_path = Path(args.kashiwanoha_osm)
     if osm_path.exists():
-        print(f"[Scale5090 RoadMap] Processing Kashiwanoha Lanelet2 map: {osm_path}...")
+        print(f"[Scale5090 L2-A] Processing Kashiwanoha Lanelet2 map: {osm_path}...")
         kash_records = load_kashiwanoha_corridor_tiles(osm_path, voxel_size_m=args.voxel_size)
         print(f"  Kashiwanoha tiles processed: {len(kash_records)}")
 
     # 4. GPU-batched Semantic ICP throughput benchmark
     gpu_bench: Dict[str, object] = {"available": False}
     if not args.skip_gpu_bench and len(bench_obs) > 0:
-        print(f"[Scale5090 RoadMap] Benchmarking GPU-batched Semantic ICP on {len(bench_obs)} real AV2 frames...")
+        print(f"[Scale5090 L2-A] Benchmarking GPU-batched Semantic ICP on {len(bench_obs)} real AV2 frames...")
         gpu_bench = _run_gpu_vs_cpu_icp_benchmark(
             bench_obs,
             bench_maps,
@@ -1011,7 +1011,7 @@ def main() -> None:
     light_kb = [float(r["kb_per_km"]) for r in av2_records if int(r["num_crosswalks_used"]) <= 1]
 
     summary: Dict[str, object] = {
-        "paper1_reference": PAPER1_REF,
+        "l2a_reference_targets": L2A_FLEET_REF,
         "av2_aggregate": {
             "num_logs": len(av2_records),
             "cities": sorted({str(r["city"]) for r in av2_records}),
@@ -1082,7 +1082,7 @@ def main() -> None:
         json.dumps(summary, indent=2, ensure_ascii=False), encoding="utf-8"
     )
     _write_chinese_report(summary, out_dir / "scale5090_roadmap_report.md")
-    print(f"[Scale5090 RoadMap] Done in {summary['runtime_s']:.2f}s. Artifacts written to {out_dir}")
+    print(f"[Scale5090 L2-A] Done in {summary['runtime_s']:.2f}s. Artifacts written to {out_dir}")
 
 
 if __name__ == "__main__":

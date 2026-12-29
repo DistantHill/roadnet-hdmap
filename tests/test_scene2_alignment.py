@@ -1,4 +1,4 @@
-"""Unit & integration tests for Scene 2 (Paper 2 Sec III-B cloud submap alignment)."""
+"""Unit & integration tests for L2-B cloud SE(2) semantic submap alignment."""
 
 from __future__ import annotations
 

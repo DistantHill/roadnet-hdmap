@@ -32,6 +32,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import sys
 from typing import Dict, List, Optional, Tuple
@@ -429,7 +430,7 @@ def _write_report(out_path: Path, summary: Dict[str, object]) -> None:
                 f"| 传统全局基线单对延迟 (ms) | {bm['fpfh_ransac']['latency_ms']:.1f} | {am['filter_bev_csm']['latency_ms']:.1f} |",
                 f"| 刚体假设残差物理下界 | 默认 `0.00 m` | 实测 **`{oracle['flow_ade_oracle_m']:.3f} m`** |",
                 "",
-                "> **关键工程结论（面试高分回答）**：一旦换成公平的 **2D BEV CSM** 传统强基线，传统全局方法表现显著回升（远强于退化的 3D FPFH），证明不能拿弱基线吹嘘深度学习；而 **`GeoTransformerLarge` 的核心价值体现在低延迟可扩展吞吐、非规则/大旋转不变性及端到端与语义表征融合能力**；同时 **车端毛刺门控 + RTS 平滑** 对压制多径跳变与降低非刚体残差至关重要——任何纯云端刚体配准都受限于车端非刚体形变物理下界。",
+                "> **关键工程结论**：切换为 **2D BEV CSM** 强基线后，传统全局配准表现显著回升（远优于退化的 3D FPFH）；而 **`GeoTransformerLarge` 的优势体现在低延迟批量吞吐、大旋转不变性与语义特征融合**；同时 **车端毛刺门控 + RTS 平滑** 对抑制多径跳变与降低非刚体残差至关重要。",
             ]
         )
 
@@ -451,7 +452,7 @@ def _write_report(out_path: Path, summary: Dict[str, object]) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description="Companion temporal degradation & fair 2D BEV CSM ablation.")
-    parser.add_argument("--av2-root", type=str, default="/root/sj-tmp/datasets_bundle/Argoverse-2/sensor/val")
+    parser.add_argument("--av2-root", type=str, default=str(Path(os.environ.get("ROADNET_SCALE_DATA_ROOT", "datasets_bundle")) / "Argoverse-2" / "sensor" / "val"))
     parser.add_argument("--large-ckpt", type=str, default="outputs/scale5090/align_topo/geotransformer_large_rtx5090.pt")
     parser.add_argument("--before-json", type=str, default="outputs/scale5090/align_topo/scale5090_align_topo_summary.json")
     parser.add_argument("--output-dir", type=str, default="outputs/scale5090/temporal_ablation")

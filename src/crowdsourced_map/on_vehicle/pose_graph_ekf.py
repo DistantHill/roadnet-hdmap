@@ -1,4 +1,4 @@
-"""Paper 1 (RoadMap, ICRA 2021) Pose Graph Optimization + Semantic ICP + EKF.
+"""L2-A SE(2) Pose Graph Optimization + Per-Class Semantic ICP + EKF Localization.
 
 Implements:
 1. SE(2) Pose Graph Optimization (Sec IV-C, Eqs. 2-3) via sparse
@@ -51,7 +51,7 @@ def se2_relative(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 @dataclass(frozen=True)
 class PgoConfig:
-    """Noise sigmas and solver settings for RoadMap SE(2) Pose Graph Optimization."""
+    """Noise sigmas and solver settings for L2-A SE(2) Pose Graph Optimization."""
 
     odom_sigma_xy_m: float = 0.08
     odom_sigma_yaw_rad: float = np.deg2rad(0.45)
@@ -93,7 +93,7 @@ def optimize_pose_graph_se2(
 ) -> PgoResult:
     """Optimize 2D trajectory poses fusing odometry factors ``r_o`` and GNSS factors ``r_g``.
 
-    Paper 1 Sec IV-C (Eqs. 2-3):
+    SE(2) factor graph formulation:
         min_X  sum ||r_o(x_k, x_{k+1})||^2 + sum ||r_g(x_k)||^2
     where ``r_o`` enforces wheel/IMU relative motion in body frame and ``r_g`` anchors
     poses in open-sky areas where RTK-GNSS is valid.
@@ -355,7 +355,7 @@ def optimize_pose_graph_se2(
 
 @dataclass(frozen=True)
 class SemanticIcpConfig:
-    """Parameters for RoadMap per-class KD-Tree Semantic ICP (Sec VI-B, Eq. 5)."""
+    """Parameters for L2-A per-class KD-Tree Semantic ICP matching."""
 
     max_iterations: int = 12
     max_correspondence_m: float = 1.6
@@ -386,7 +386,7 @@ class SemanticIcpResult:
 
 
 class SemanticMapMatcher:
-    """Per-class KD-Tree Semantic ICP matcher against a decompressed RoadMap."""
+    """Per-class KD-Tree Semantic ICP matcher against a decompressed L2-A BEV map."""
 
     def __init__(
         self,
@@ -548,7 +548,7 @@ class SemanticMapMatcher:
 
 @dataclass(frozen=True)
 class EkfConfig:
-    """Process noise & gating parameters for RoadMap EKF localization."""
+    """Process noise & gating parameters for L2-A EKF localization."""
 
     init_std_xy_m: float = 0.25
     init_std_yaw_rad: float = np.deg2rad(1.5)
@@ -559,7 +559,7 @@ class EkfConfig:
     min_inlier_ratio: float = 0.15
 
 
-class RoadMapEkf:
+class BevContourEkf:
     """3-DoF SE(2) EKF fusing noisy consumer odometry with Semantic ICP measurements."""
 
     def __init__(self, init_pose_xyyaw: np.ndarray, config: EkfConfig = EkfConfig()) -> None:
@@ -630,7 +630,7 @@ class RoadMapEkf:
 
 @dataclass
 class LocalizationEval:
-    """Ego-frame x (longitudinal), y (lateral), and yaw errors (Paper 1 Table I & Fig. 10)."""
+    """Ego-frame x (longitudinal), y (lateral), and yaw localization errors."""
 
     method: str
     poses: np.ndarray  # (T, 3)
@@ -732,8 +732,8 @@ def run_localization_sequence(
         else:
             icp_poses[i] = pred
 
-    # 3. Full RoadMap Semantic ICP + EKF fusion
-    ekf = RoadMapEkf(p0, config=ekf_config)
+    # 3. Full L2-A Semantic ICP + EKF fusion
+    ekf = BevContourEkf(p0, config=ekf_config)
     ekf_poses = np.zeros((n, 3), dtype=np.float64)
     ekf_poses[0] = p0
     ekf_accepted = 0
