@@ -1,0 +1,3483 @@
+{
+  "source_artifact": "fuping_l1_sd_seeds_v1 (anonymized local-offset RoadNet Macro SD extract)",
+  "crs": "EPSG:32649 (UTM Zone 49N, Fuping)",
+  "seeds": [
+    {
+      "code": "J1",
+      "intersection_id": 599,
+      "role": "asymmetric_arterial_uturn",
+      "description": "Asymmetric 6:2 Arterial-Branch Crossroad + Median Island Bulb U-Turn",
+      "utm_x": 334229.675,
+      "utm_y": 3844853.087,
+      "support_vehicles": 40,
+      "support_subtracks": 128,
+      "quality": 0.0321,
+      "main_pair_indices": [
+        0,
+        2
+      ],
+      "branch_pair_indices": [
+        1,
+        3
+      ],
+      "main_branch_vehicle_ratio": 2.25,
+      "main_vehicle_count": 18,
+      "branch_vehicle_count": 8,
+      "min_arm_skew_deg": 81.14,
+      "arms": [
+        {
+          "angle_deg": 75.43,
+          "vehicle_count": 7,
+          "in_vehicle_count": 4,
+          "out_vehicle_count": 6,
+          "observation_count": 14,
+          "road_class": "arterial"
+        },
+        {
+          "angle_deg": 173.42,
+          "vehicle_count": 4,
+          "in_vehicle_count": 4,
+          "out_vehicle_count": 2,
+          "observation_count": 8,
+          "road_class": "branch"
+        },
+        {
+          "angle_deg": 254.56,
+          "vehicle_count": 11,
+          "in_vehicle_count": 6,
+          "out_vehicle_count": 8,
+          "observation_count": 15,
+          "road_class": "arterial"
+        },
+        {
+          "angle_deg": 346.34,
+          "vehicle_count": 4,
+          "in_vehicle_count": 3,
+          "out_vehicle_count": 2,
+          "observation_count": 7,
+          "road_class": "branch"
+        }
+      ],
+      "turn_evidence_rays_local": [
+        {
+          "before_xy": [
+            46.32,
+            45.61
+          ],
+          "mid_xy": [
+            -1.32,
+            8.92
+          ],
+          "after_xy": [
+            -14.99,
+            -63.25
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -13.51,
+            -63.58
+          ],
+          "mid_xy": [
+            13.87,
+            38.6
+          ],
+          "after_xy": [
+            10.11,
+            64.21
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -4.8,
+            -57.03
+          ],
+          "mid_xy": [
+            62.07,
+            -19.29
+          ],
+          "after_xy": [
+            62.98,
+            -16.07
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -5.74,
+            -7.64
+          ],
+          "mid_xy": [
+            4.93,
+            -10.27
+          ],
+          "after_xy": [
+            19.64,
+            61.96
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -44.85,
+            0.87
+          ],
+          "mid_xy": [
+            16.25,
+            43.89
+          ],
+          "after_xy": [
+            21.63,
+            61.3
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            9.25,
+            61.99
+          ],
+          "mid_xy": [
+            1.86,
+            33.27
+          ],
+          "after_xy": [
+            -1.61,
+            18.36
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            1.86,
+            33.27
+          ],
+          "mid_xy": [
+            -1.61,
+            18.36
+          ],
+          "after_xy": [
+            -63.76,
+            12.63
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -63.56,
+            13.59
+          ],
+          "mid_xy": [
+            -2.3,
+            5.39
+          ],
+          "after_xy": [
+            10.0,
+            27.58
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -17.0,
+            -62.74
+          ],
+          "mid_xy": [
+            14.42,
+            43.92
+          ],
+          "after_xy": [
+            16.95,
+            62.75
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            48.89,
+            42.83
+          ],
+          "mid_xy": [
+            7.95,
+            40.71
+          ],
+          "after_xy": [
+            -12.13,
+            -42.14
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            13.2,
+            63.65
+          ],
+          "mid_xy": [
+            4.91,
+            24.67
+          ],
+          "after_xy": [
+            1.25,
+            -0.78
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -3.07,
+            -21.78
+          ],
+          "mid_xy": [
+            17.21,
+            46.31
+          ],
+          "after_xy": [
+            55.39,
+            34.01
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            2.39,
+            11.41
+          ],
+          "mid_xy": [
+            -4.02,
+            11.52
+          ],
+          "after_xy": [
+            -8.66,
+            8.61
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -4.02,
+            11.52
+          ],
+          "mid_xy": [
+            -8.66,
+            8.61
+          ],
+          "after_xy": [
+            -20.93,
+            -36.99
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            62.86,
+            -16.56
+          ],
+          "mid_xy": [
+            -1.24,
+            -11.83
+          ],
+          "after_xy": [
+            -20.15,
+            -34.56
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -15.93,
+            -63.02
+          ],
+          "mid_xy": [
+            -61.52,
+            20.99
+          ],
+          "after_xy": [
+            -63.17,
+            15.33
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -63.46,
+            14.06
+          ],
+          "mid_xy": [
+            -7.72,
+            -15.59
+          ],
+          "after_xy": [
+            -14.36,
+            -63.39
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -14.74,
+            -63.31
+          ],
+          "mid_xy": [
+            -5.36,
+            -27.06
+          ],
+          "after_xy": [
+            15.34,
+            63.16
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            63.78,
+            -12.53
+          ],
+          "mid_xy": [
+            63.88,
+            -12.02
+          ],
+          "after_xy": [
+            63.92,
+            -11.79
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            63.88,
+            -12.02
+          ],
+          "mid_xy": [
+            63.92,
+            -11.79
+          ],
+          "after_xy": [
+            -16.4,
+            -62.9
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -37.44,
+            2.47
+          ],
+          "mid_xy": [
+            7.17,
+            22.97
+          ],
+          "after_xy": [
+            13.93,
+            42.26
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            7.17,
+            22.97
+          ],
+          "mid_xy": [
+            13.93,
+            42.26
+          ],
+          "after_xy": [
+            18.85,
+            62.21
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -18.69,
+            0.91
+          ],
+          "mid_xy": [
+            5.43,
+            17.45
+          ],
+          "after_xy": [
+            20.09,
+            53.47
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -39.73,
+            -3.15
+          ],
+          "mid_xy": [
+            -3.91,
+            7.86
+          ],
+          "after_xy": [
+            -0.14,
+            13.67
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -12.71,
+            1.91
+          ],
+          "mid_xy": [
+            -1.37,
+            6.48
+          ],
+          "after_xy": [
+            45.45,
+            46.47
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -5.27,
+            64.79
+          ],
+          "mid_xy": [
+            3.64,
+            19.93
+          ],
+          "after_xy": [
+            0.77,
+            13.1
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            14.4,
+            63.38
+          ],
+          "mid_xy": [
+            7.75,
+            19.63
+          ],
+          "after_xy": [
+            -14.48,
+            -63.37
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            62.32,
+            -18.46
+          ],
+          "mid_xy": [
+            61.87,
+            -19.93
+          ],
+          "after_xy": [
+            -17.0,
+            -47.6
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            61.87,
+            -19.93
+          ],
+          "mid_xy": [
+            -17.0,
+            -47.6
+          ],
+          "after_xy": [
+            -17.38,
+            -62.63
+          ],
+          "status": 1
+        }
+      ]
+    },
+    {
+      "code": "J2",
+      "intersection_id": 816,
+      "role": "oblique_urban_canyon",
+      "description": "Oblique 4-Way Crossroad + 220m High-Rise GNSS-Blocked Corridor",
+      "utm_x": 335494.347,
+      "utm_y": 3844030.82,
+      "support_vehicles": 657,
+      "support_subtracks": 1299,
+      "quality": 0.1335,
+      "main_pair_indices": [
+        0,
+        2
+      ],
+      "branch_pair_indices": [
+        1,
+        3
+      ],
+      "main_branch_vehicle_ratio": 1.04,
+      "main_vehicle_count": 163,
+      "branch_vehicle_count": 156,
+      "min_arm_skew_deg": 66.32,
+      "arms": [
+        {
+          "angle_deg": 78.15,
+          "vehicle_count": 137,
+          "in_vehicle_count": 77,
+          "out_vehicle_count": 114,
+          "observation_count": 682,
+          "road_class": "arterial"
+        },
+        {
+          "angle_deg": 178.02,
+          "vehicle_count": 129,
+          "in_vehicle_count": 107,
+          "out_vehicle_count": 72,
+          "observation_count": 589,
+          "road_class": "branch"
+        },
+        {
+          "angle_deg": 244.34,
+          "vehicle_count": 26,
+          "in_vehicle_count": 23,
+          "out_vehicle_count": 14,
+          "observation_count": 58,
+          "road_class": "arterial"
+        },
+        {
+          "angle_deg": 339.27,
+          "vehicle_count": 27,
+          "in_vehicle_count": 13,
+          "out_vehicle_count": 23,
+          "observation_count": 45,
+          "road_class": "branch"
+        }
+      ],
+      "turn_evidence_rays_local": [
+        {
+          "before_xy": [
+            -64.31,
+            9.43
+          ],
+          "mid_xy": [
+            26.42,
+            24.24
+          ],
+          "after_xy": [
+            7.58,
+            64.56
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            13.98,
+            63.48
+          ],
+          "mid_xy": [
+            -22.77,
+            -5.54
+          ],
+          "after_xy": [
+            -63.62,
+            13.34
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.88,
+            25.96
+          ],
+          "mid_xy": [
+            -9.57,
+            -6.19
+          ],
+          "after_xy": [
+            -33.71,
+            -7.56
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            9.61,
+            64.29
+          ],
+          "mid_xy": [
+            13.39,
+            48.43
+          ],
+          "after_xy": [
+            -55.56,
+            -0.41
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            12.92,
+            47.77
+          ],
+          "mid_xy": [
+            12.13,
+            29.26
+          ],
+          "after_xy": [
+            -6.75,
+            -2.24
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            8.86,
+            64.39
+          ],
+          "mid_xy": [
+            12.04,
+            39.47
+          ],
+          "after_xy": [
+            -3.05,
+            -0.2
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            11.47,
+            43.92
+          ],
+          "mid_xy": [
+            2.56,
+            6.36
+          ],
+          "after_xy": [
+            -15.98,
+            -5.96
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            8.33,
+            64.46
+          ],
+          "mid_xy": [
+            10.99,
+            32.06
+          ],
+          "after_xy": [
+            5.37,
+            9.97
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            12.63,
+            31.47
+          ],
+          "mid_xy": [
+            9.32,
+            15.44
+          ],
+          "after_xy": [
+            -45.16,
+            -2.37
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            12.42,
+            45.56
+          ],
+          "mid_xy": [
+            11.18,
+            27.61
+          ],
+          "after_xy": [
+            -64.61,
+            7.12
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.55,
+            43.38
+          ],
+          "mid_xy": [
+            10.1,
+            33.4
+          ],
+          "after_xy": [
+            -36.5,
+            -10.18
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -63.82,
+            12.31
+          ],
+          "mid_xy": [
+            2.51,
+            -6.4
+          ],
+          "after_xy": [
+            8.72,
+            64.41
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -41.22,
+            -12.98
+          ],
+          "mid_xy": [
+            -7.8,
+            -9.55
+          ],
+          "after_xy": [
+            9.88,
+            6.0
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            0.01,
+            -8.24
+          ],
+          "mid_xy": [
+            0.01,
+            -8.24
+          ],
+          "after_xy": [
+            19.54,
+            23.58
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            1.81,
+            5.26
+          ],
+          "mid_xy": [
+            -34.12,
+            -5.23
+          ],
+          "after_xy": [
+            -41.51,
+            -3.54
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -31.29,
+            -10.94
+          ],
+          "mid_xy": [
+            -6.47,
+            -11.68
+          ],
+          "after_xy": [
+            7.96,
+            64.51
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.88,
+            26.29
+          ],
+          "mid_xy": [
+            -5.78,
+            0.96
+          ],
+          "after_xy": [
+            -37.71,
+            -0.84
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -2.12,
+            0.89
+          ],
+          "mid_xy": [
+            -5.41,
+            -4.04
+          ],
+          "after_xy": [
+            -40.3,
+            -12.33
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -32.99,
+            -13.57
+          ],
+          "mid_xy": [
+            -9.74,
+            -15.28
+          ],
+          "after_xy": [
+            26.84,
+            58.07
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -48.45,
+            -7.19
+          ],
+          "mid_xy": [
+            22.62,
+            26.85
+          ],
+          "after_xy": [
+            22.64,
+            53.7
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -0.64,
+            -19.1
+          ],
+          "mid_xy": [
+            13.34,
+            -5.71
+          ],
+          "after_xy": [
+            24.51,
+            30.15
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.05,
+            30.74
+          ],
+          "mid_xy": [
+            10.05,
+            30.74
+          ],
+          "after_xy": [
+            -63.88,
+            12.01
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            11.62,
+            26.72
+          ],
+          "mid_xy": [
+            9.87,
+            20.98
+          ],
+          "after_xy": [
+            -63.75,
+            12.68
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            3.41,
+            64.91
+          ],
+          "mid_xy": [
+            -0.69,
+            19.28
+          ],
+          "after_xy": [
+            -64.68,
+            6.39
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -60.9,
+            22.73
+          ],
+          "mid_xy": [
+            -38.29,
+            -7.48
+          ],
+          "after_xy": [
+            -28.77,
+            -8.1
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -36.07,
+            -11.4
+          ],
+          "mid_xy": [
+            -2.41,
+            -15.19
+          ],
+          "after_xy": [
+            6.44,
+            64.68
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            4.1,
+            64.87
+          ],
+          "mid_xy": [
+            -31.53,
+            -8.71
+          ],
+          "after_xy": [
+            -64.87,
+            4.07
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -63.92,
+            11.8
+          ],
+          "mid_xy": [
+            20.18,
+            18.24
+          ],
+          "after_xy": [
+            7.14,
+            64.61
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -29.74,
+            -10.96
+          ],
+          "mid_xy": [
+            -10.03,
+            -5.85
+          ],
+          "after_xy": [
+            24.12,
+            33.71
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.96,
+            64.73
+          ],
+          "mid_xy": [
+            -3.55,
+            -2.3
+          ],
+          "after_xy": [
+            -35.94,
+            -4.42
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -47.97,
+            -11.19
+          ],
+          "mid_xy": [
+            13.63,
+            -14.81
+          ],
+          "after_xy": [
+            24.57,
+            7.74
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.98,
+            1.8
+          ],
+          "mid_xy": [
+            -8.08,
+            -9.76
+          ],
+          "after_xy": [
+            24.2,
+            60.33
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.44,
+            64.77
+          ],
+          "mid_xy": [
+            -9.86,
+            -6.96
+          ],
+          "after_xy": [
+            -17.67,
+            -8.26
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            22.22,
+            4.34
+          ],
+          "mid_xy": [
+            24.88,
+            15.16
+          ],
+          "after_xy": [
+            16.24,
+            62.94
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            17.46,
+            62.61
+          ],
+          "mid_xy": [
+            -16.46,
+            -7.06
+          ],
+          "after_xy": [
+            -63.7,
+            12.96
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            4.81,
+            64.82
+          ],
+          "mid_xy": [
+            -15.28,
+            3.53
+          ],
+          "after_xy": [
+            -63.59,
+            13.47
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.36,
+            64.17
+          ],
+          "mid_xy": [
+            9.36,
+            28.2
+          ],
+          "after_xy": [
+            -18.09,
+            -6.03
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -30.18,
+            -9.85
+          ],
+          "mid_xy": [
+            16.66,
+            16.42
+          ],
+          "after_xy": [
+            6.14,
+            64.71
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -41.21,
+            -12.31
+          ],
+          "mid_xy": [
+            -30.72,
+            -14.83
+          ],
+          "after_xy": [
+            19.07,
+            -2.48
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -36.07,
+            -11.85
+          ],
+          "mid_xy": [
+            -5.97,
+            -9.8
+          ],
+          "after_xy": [
+            7.96,
+            64.51
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.02,
+            11.25
+          ],
+          "mid_xy": [
+            -2.17,
+            -12.09
+          ],
+          "after_xy": [
+            12.25,
+            63.84
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -36.08,
+            -11.96
+          ],
+          "mid_xy": [
+            -35.71,
+            -11.97
+          ],
+          "after_xy": [
+            7.62,
+            64.55
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -63.9,
+            11.92
+          ],
+          "mid_xy": [
+            17.08,
+            -11.66
+          ],
+          "after_xy": [
+            29.2,
+            10.87
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -35.17,
+            -12.53
+          ],
+          "mid_xy": [
+            9.54,
+            -12.85
+          ],
+          "after_xy": [
+            18.97,
+            2.18
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            2.71,
+            64.94
+          ],
+          "mid_xy": [
+            -21.15,
+            8.3
+          ],
+          "after_xy": [
+            -63.69,
+            12.99
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            15.64,
+            63.09
+          ],
+          "mid_xy": [
+            12.58,
+            3.4
+          ],
+          "after_xy": [
+            -64.94,
+            2.79
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            7.43,
+            64.57
+          ],
+          "mid_xy": [
+            8.0,
+            47.23
+          ],
+          "after_xy": [
+            -47.08,
+            -7.32
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -63.91,
+            11.87
+          ],
+          "mid_xy": [
+            8.97,
+            -8.96
+          ],
+          "after_xy": [
+            7.65,
+            64.55
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            18.24,
+            62.39
+          ],
+          "mid_xy": [
+            22.1,
+            23.54
+          ],
+          "after_xy": [
+            -5.03,
+            -8.49
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            8.47,
+            29.55
+          ],
+          "mid_xy": [
+            8.57,
+            9.58
+          ],
+          "after_xy": [
+            -23.3,
+            -9.41
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            11.32,
+            -15.99
+          ],
+          "mid_xy": [
+            25.39,
+            2.4
+          ],
+          "after_xy": [
+            30.13,
+            37.04
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.86,
+            9.31
+          ],
+          "mid_xy": [
+            -4.8,
+            -5.61
+          ],
+          "after_xy": [
+            -57.52,
+            -2.15
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            12.77,
+            39.46
+          ],
+          "mid_xy": [
+            5.69,
+            2.19
+          ],
+          "after_xy": [
+            2.88,
+            -1.08
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.43,
+            8.6
+          ],
+          "mid_xy": [
+            8.77,
+            -4.85
+          ],
+          "after_xy": [
+            35.07,
+            31.85
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.46,
+            64.77
+          ],
+          "mid_xy": [
+            -1.15,
+            -6.34
+          ],
+          "after_xy": [
+            -19.43,
+            -29.53
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -2.94,
+            -4.31
+          ],
+          "mid_xy": [
+            -10.54,
+            -8.94
+          ],
+          "after_xy": [
+            -28.32,
+            -8.66
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            3.8,
+            64.89
+          ],
+          "mid_xy": [
+            -5.8,
+            -10.14
+          ],
+          "after_xy": [
+            -21.24,
+            -18.18
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -63.72,
+            12.83
+          ],
+          "mid_xy": [
+            -18.09,
+            -6.03
+          ],
+          "after_xy": [
+            -8.6,
+            -2.88
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            8.61,
+            64.43
+          ],
+          "mid_xy": [
+            13.88,
+            40.32
+          ],
+          "after_xy": [
+            -64.15,
+            10.49
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.44,
+            64.16
+          ],
+          "mid_xy": [
+            13.72,
+            31.45
+          ],
+          "after_xy": [
+            -39.2,
+            -2.36
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.96,
+            -2.17
+          ],
+          "mid_xy": [
+            -27.98,
+            -14.88
+          ],
+          "after_xy": [
+            -17.57,
+            -17.69
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            7.19,
+            9.38
+          ],
+          "mid_xy": [
+            -16.02,
+            -7.96
+          ],
+          "after_xy": [
+            -64.05,
+            11.09
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.93,
+            28.95
+          ],
+          "mid_xy": [
+            -16.03,
+            -8.51
+          ],
+          "after_xy": [
+            -64.0,
+            11.34
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            12.03,
+            52.71
+          ],
+          "mid_xy": [
+            11.77,
+            34.81
+          ],
+          "after_xy": [
+            -52.87,
+            -3.34
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -41.17,
+            -10.2
+          ],
+          "mid_xy": [
+            -3.71,
+            -11.28
+          ],
+          "after_xy": [
+            22.05,
+            35.74
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            11.75,
+            23.72
+          ],
+          "mid_xy": [
+            -38.37,
+            -6.93
+          ],
+          "after_xy": [
+            -64.84,
+            4.5
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            4.8,
+            -6.67
+          ],
+          "mid_xy": [
+            10.38,
+            -1.77
+          ],
+          "after_xy": [
+            8.37,
+            64.46
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -28.43,
+            -14.54
+          ],
+          "mid_xy": [
+            -17.33,
+            -14.59
+          ],
+          "after_xy": [
+            19.26,
+            18.26
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -63.68,
+            13.06
+          ],
+          "mid_xy": [
+            -28.28,
+            -6.44
+          ],
+          "after_xy": [
+            9.11,
+            64.36
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.03,
+            14.32
+          ],
+          "mid_xy": [
+            -16.99,
+            -11.05
+          ],
+          "after_xy": [
+            -21.67,
+            -10.77
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -23.26,
+            2.9
+          ],
+          "mid_xy": [
+            -1.44,
+            2.88
+          ],
+          "after_xy": [
+            19.91,
+            18.58
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            12.38,
+            17.61
+          ],
+          "mid_xy": [
+            -17.24,
+            -3.42
+          ],
+          "after_xy": [
+            -63.73,
+            12.79
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            4.59,
+            64.84
+          ],
+          "mid_xy": [
+            13.56,
+            32.56
+          ],
+          "after_xy": [
+            -21.24,
+            3.42
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -43.33,
+            -7.95
+          ],
+          "mid_xy": [
+            18.23,
+            12.18
+          ],
+          "after_xy": [
+            18.23,
+            12.18
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            9.29,
+            64.33
+          ],
+          "mid_xy": [
+            12.62,
+            31.14
+          ],
+          "after_xy": [
+            -34.6,
+            -1.33
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.07,
+            16.76
+          ],
+          "mid_xy": [
+            -6.66,
+            -7.35
+          ],
+          "after_xy": [
+            -20.24,
+            -7.25
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -38.03,
+            -13.59
+          ],
+          "mid_xy": [
+            -7.72,
+            -4.78
+          ],
+          "after_xy": [
+            12.69,
+            9.5
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.35,
+            64.78
+          ],
+          "mid_xy": [
+            8.89,
+            27.65
+          ],
+          "after_xy": [
+            -1.24,
+            -1.01
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            12.99,
+            41.67
+          ],
+          "mid_xy": [
+            -12.12,
+            -5.03
+          ],
+          "after_xy": [
+            -63.96,
+            11.58
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            6.77,
+            64.65
+          ],
+          "mid_xy": [
+            10.25,
+            16.54
+          ],
+          "after_xy": [
+            -31.29,
+            4.6
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            14.31,
+            23.12
+          ],
+          "mid_xy": [
+            3.97,
+            8.33
+          ],
+          "after_xy": [
+            -24.25,
+            -1.08
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            6.3,
+            26.04
+          ],
+          "mid_xy": [
+            -36.04,
+            -4.64
+          ],
+          "after_xy": [
+            -62.01,
+            3.04
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            7.89,
+            22.9
+          ],
+          "mid_xy": [
+            -27.4,
+            -13.45
+          ],
+          "after_xy": [
+            -64.9,
+            -3.6
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            57.62,
+            -30.07
+          ],
+          "mid_xy": [
+            5.06,
+            -17.76
+          ],
+          "after_xy": [
+            60.17,
+            -24.59
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            5.33,
+            64.78
+          ],
+          "mid_xy": [
+            -10.38,
+            0.04
+          ],
+          "after_xy": [
+            -47.28,
+            1.89
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -65.0,
+            0.47
+          ],
+          "mid_xy": [
+            1.11,
+            -8.04
+          ],
+          "after_xy": [
+            20.74,
+            13.8
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.86,
+            4.19
+          ],
+          "mid_xy": [
+            -19.83,
+            -16.43
+          ],
+          "after_xy": [
+            10.44,
+            64.16
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            12.06,
+            25.38
+          ],
+          "mid_xy": [
+            11.79,
+            10.07
+          ],
+          "after_xy": [
+            10.96,
+            4.87
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -33.51,
+            -17.0
+          ],
+          "mid_xy": [
+            26.46,
+            36.77
+          ],
+          "after_xy": [
+            15.71,
+            63.07
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.34,
+            64.78
+          ],
+          "mid_xy": [
+            -32.83,
+            -4.81
+          ],
+          "after_xy": [
+            -63.88,
+            12.01
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.69,
+            64.75
+          ],
+          "mid_xy": [
+            13.35,
+            46.44
+          ],
+          "after_xy": [
+            -64.47,
+            8.27
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.0,
+            64.81
+          ],
+          "mid_xy": [
+            7.77,
+            16.03
+          ],
+          "after_xy": [
+            -64.13,
+            10.62
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -24.95,
+            -14.6
+          ],
+          "mid_xy": [
+            -27.26,
+            -15.67
+          ],
+          "after_xy": [
+            -27.26,
+            -15.67
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            0.65,
+            2.28
+          ],
+          "mid_xy": [
+            -20.25,
+            -8.03
+          ],
+          "after_xy": [
+            -35.55,
+            -8.09
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            6.12,
+            16.05
+          ],
+          "mid_xy": [
+            -26.42,
+            -4.92
+          ],
+          "after_xy": [
+            -64.34,
+            9.26
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.86,
+            4.33
+          ],
+          "mid_xy": [
+            25.96,
+            8.49
+          ],
+          "after_xy": [
+            12.3,
+            63.83
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.62,
+            7.01
+          ],
+          "mid_xy": [
+            19.59,
+            0.84
+          ],
+          "after_xy": [
+            24.24,
+            30.15
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -35.13,
+            -10.31
+          ],
+          "mid_xy": [
+            -10.58,
+            -11.38
+          ],
+          "after_xy": [
+            -2.76,
+            -9.3
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.11,
+            10.7
+          ],
+          "mid_xy": [
+            -32.1,
+            -14.8
+          ],
+          "after_xy": [
+            9.94,
+            64.24
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.6,
+            64.76
+          ],
+          "mid_xy": [
+            -14.11,
+            -3.55
+          ],
+          "after_xy": [
+            -52.37,
+            -1.02
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -3.74,
+            -12.84
+          ],
+          "mid_xy": [
+            18.04,
+            1.42
+          ],
+          "after_xy": [
+            22.54,
+            22.42
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            8.22,
+            64.48
+          ],
+          "mid_xy": [
+            -3.16,
+            -6.3
+          ],
+          "after_xy": [
+            -52.49,
+            -7.67
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            3.13,
+            -12.74
+          ],
+          "mid_xy": [
+            20.95,
+            10.46
+          ],
+          "after_xy": [
+            24.75,
+            59.21
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.61,
+            7.12
+          ],
+          "mid_xy": [
+            -1.18,
+            -8.0
+          ],
+          "after_xy": [
+            19.39,
+            15.04
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            3.59,
+            -13.08
+          ],
+          "mid_xy": [
+            21.99,
+            7.12
+          ],
+          "after_xy": [
+            27.38,
+            37.09
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.94,
+            -2.79
+          ],
+          "mid_xy": [
+            15.82,
+            -5.2
+          ],
+          "after_xy": [
+            20.52,
+            61.68
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -3.08,
+            -12.07
+          ],
+          "mid_xy": [
+            22.24,
+            5.45
+          ],
+          "after_xy": [
+            14.9,
+            63.27
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -32.07,
+            -13.14
+          ],
+          "mid_xy": [
+            28.24,
+            33.97
+          ],
+          "after_xy": [
+            7.87,
+            64.52
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.97,
+            64.73
+          ],
+          "mid_xy": [
+            6.79,
+            12.71
+          ],
+          "after_xy": [
+            -37.43,
+            -5.72
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            4.88,
+            8.31
+          ],
+          "mid_xy": [
+            -33.82,
+            -8.56
+          ],
+          "after_xy": [
+            -64.1,
+            10.8
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.72,
+            64.75
+          ],
+          "mid_xy": [
+            10.62,
+            37.28
+          ],
+          "after_xy": [
+            -0.01,
+            6.18
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            11.82,
+            37.59
+          ],
+          "mid_xy": [
+            11.56,
+            23.17
+          ],
+          "after_xy": [
+            10.55,
+            17.64
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -58.99,
+            -7.67
+          ],
+          "mid_xy": [
+            -14.38,
+            -8.87
+          ],
+          "after_xy": [
+            4.68,
+            -3.33
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -6.38,
+            -17.34
+          ],
+          "mid_xy": [
+            -31.04,
+            -12.05
+          ],
+          "after_xy": [
+            -64.57,
+            7.45
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            19.84,
+            -10.82
+          ],
+          "mid_xy": [
+            19.84,
+            -10.82
+          ],
+          "after_xy": [
+            43.77,
+            21.48
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -20.19,
+            -10.99
+          ],
+          "mid_xy": [
+            -31.49,
+            -6.38
+          ],
+          "after_xy": [
+            -63.27,
+            14.88
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -64.92,
+            3.14
+          ],
+          "mid_xy": [
+            -33.34,
+            -7.46
+          ],
+          "after_xy": [
+            4.16,
+            -6.65
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -30.65,
+            -10.95
+          ],
+          "mid_xy": [
+            -16.54,
+            -11.83
+          ],
+          "after_xy": [
+            16.34,
+            8.88
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.07,
+            64.21
+          ],
+          "mid_xy": [
+            15.75,
+            42.29
+          ],
+          "after_xy": [
+            -11.7,
+            -7.26
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -47.59,
+            -15.53
+          ],
+          "mid_xy": [
+            20.96,
+            36.31
+          ],
+          "after_xy": [
+            6.89,
+            64.63
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            13.77,
+            -7.16
+          ],
+          "mid_xy": [
+            24.77,
+            19.05
+          ],
+          "after_xy": [
+            27.91,
+            41.18
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            7.8,
+            17.69
+          ],
+          "mid_xy": [
+            3.38,
+            1.13
+          ],
+          "after_xy": [
+            -14.95,
+            -9.97
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.98,
+            -1.46
+          ],
+          "mid_xy": [
+            -17.03,
+            -13.49
+          ],
+          "after_xy": [
+            12.06,
+            -0.14
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.88,
+            10.42
+          ],
+          "mid_xy": [
+            -9.47,
+            -10.85
+          ],
+          "after_xy": [
+            -34.32,
+            -10.88
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -42.03,
+            -11.85
+          ],
+          "mid_xy": [
+            -28.32,
+            -13.43
+          ],
+          "after_xy": [
+            -4.99,
+            -6.27
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            0.58,
+            -12.14
+          ],
+          "mid_xy": [
+            26.77,
+            28.44
+          ],
+          "after_xy": [
+            25.55,
+            59.77
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            8.5,
+            21.0
+          ],
+          "mid_xy": [
+            2.54,
+            5.58
+          ],
+          "after_xy": [
+            -13.26,
+            -7.67
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.3,
+            9.48
+          ],
+          "mid_xy": [
+            -29.66,
+            -11.96
+          ],
+          "after_xy": [
+            0.05,
+            -16.01
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -64.43,
+            8.6
+          ],
+          "mid_xy": [
+            -13.16,
+            -17.22
+          ],
+          "after_xy": [
+            16.38,
+            62.9
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            3.34,
+            -11.63
+          ],
+          "mid_xy": [
+            29.77,
+            16.74
+          ],
+          "after_xy": [
+            13.37,
+            63.61
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            12.73,
+            11.72
+          ],
+          "mid_xy": [
+            12.73,
+            11.72
+          ],
+          "after_xy": [
+            21.66,
+            24.32
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            3.07,
+            -16.06
+          ],
+          "mid_xy": [
+            11.39,
+            -12.11
+          ],
+          "after_xy": [
+            18.39,
+            -5.02
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -1.65,
+            1.77
+          ],
+          "mid_xy": [
+            -13.05,
+            -6.01
+          ],
+          "after_xy": [
+            -20.89,
+            -7.68
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            11.46,
+            -7.89
+          ],
+          "mid_xy": [
+            19.98,
+            -3.05
+          ],
+          "after_xy": [
+            25.62,
+            4.83
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            15.94,
+            11.66
+          ],
+          "mid_xy": [
+            21.19,
+            23.55
+          ],
+          "after_xy": [
+            21.19,
+            23.55
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -1.79,
+            -16.53
+          ],
+          "mid_xy": [
+            -10.23,
+            -17.49
+          ],
+          "after_xy": [
+            -19.63,
+            -15.44
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            3.99,
+            64.88
+          ],
+          "mid_xy": [
+            -9.98,
+            -3.07
+          ],
+          "after_xy": [
+            -36.47,
+            -3.08
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -3.58,
+            -14.28
+          ],
+          "mid_xy": [
+            13.38,
+            -2.94
+          ],
+          "after_xy": [
+            23.73,
+            27.61
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -7.46,
+            -16.21
+          ],
+          "mid_xy": [
+            22.24,
+            5.78
+          ],
+          "after_xy": [
+            10.81,
+            64.1
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            4.64,
+            64.83
+          ],
+          "mid_xy": [
+            2.17,
+            -0.29
+          ],
+          "after_xy": [
+            -35.18,
+            -7.98
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.59,
+            7.32
+          ],
+          "mid_xy": [
+            6.48,
+            -15.35
+          ],
+          "after_xy": [
+            23.07,
+            15.97
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            12.26,
+            -14.56
+          ],
+          "mid_xy": [
+            25.08,
+            36.24
+          ],
+          "after_xy": [
+            11.58,
+            63.96
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -64.44,
+            8.54
+          ],
+          "mid_xy": [
+            19.76,
+            10.26
+          ],
+          "after_xy": [
+            6.18,
+            64.71
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.96,
+            -2.21
+          ],
+          "mid_xy": [
+            -35.28,
+            -13.64
+          ],
+          "after_xy": [
+            9.39,
+            64.32
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            2.95,
+            2.47
+          ],
+          "mid_xy": [
+            -27.52,
+            -4.9
+          ],
+          "after_xy": [
+            -64.41,
+            8.73
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            7.29,
+            14.92
+          ],
+          "mid_xy": [
+            -7.69,
+            -3.45
+          ],
+          "after_xy": [
+            -64.37,
+            9.02
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.95,
+            2.5
+          ],
+          "mid_xy": [
+            -23.53,
+            -18.14
+          ],
+          "after_xy": [
+            22.12,
+            -11.41
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            11.21,
+            3.76
+          ],
+          "mid_xy": [
+            19.88,
+            16.92
+          ],
+          "after_xy": [
+            27.16,
+            59.05
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            2.17,
+            64.96
+          ],
+          "mid_xy": [
+            -24.81,
+            -6.84
+          ],
+          "after_xy": [
+            -63.98,
+            11.49
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            8.31,
+            64.47
+          ],
+          "mid_xy": [
+            11.52,
+            46.47
+          ],
+          "after_xy": [
+            -64.46,
+            8.34
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -62.61,
+            -5.05
+          ],
+          "mid_xy": [
+            11.98,
+            -14.89
+          ],
+          "after_xy": [
+            28.2,
+            5.9
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.87,
+            4.16
+          ],
+          "mid_xy": [
+            -32.46,
+            -14.46
+          ],
+          "after_xy": [
+            59.76,
+            -25.57
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -18.27,
+            -16.24
+          ],
+          "mid_xy": [
+            12.13,
+            -6.57
+          ],
+          "after_xy": [
+            28.21,
+            21.76
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            19.57,
+            10.27
+          ],
+          "mid_xy": [
+            21.81,
+            22.43
+          ],
+          "after_xy": [
+            8.13,
+            64.49
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            10.71,
+            64.11
+          ],
+          "mid_xy": [
+            13.56,
+            32.56
+          ],
+          "after_xy": [
+            -2.15,
+            -0.99
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            11.23,
+            64.02
+          ],
+          "mid_xy": [
+            11.5,
+            9.3
+          ],
+          "after_xy": [
+            -16.3,
+            -8.29
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -21.93,
+            -9.66
+          ],
+          "mid_xy": [
+            24.46,
+            16.84
+          ],
+          "after_xy": [
+            10.5,
+            64.15
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            9.08,
+            64.36
+          ],
+          "mid_xy": [
+            9.37,
+            28.76
+          ],
+          "after_xy": [
+            -25.74,
+            -7.6
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -5.06,
+            -10.15
+          ],
+          "mid_xy": [
+            24.87,
+            14.28
+          ],
+          "after_xy": [
+            6.31,
+            64.69
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -34.83,
+            -14.2
+          ],
+          "mid_xy": [
+            5.31,
+            -3.9
+          ],
+          "after_xy": [
+            16.76,
+            62.8
+          ],
+          "status": 1
+        }
+      ]
+    },
+    {
+      "code": "J3",
+      "intersection_id": 439,
+      "role": "construction_zone",
+      "description": "Dynamic Construction Zone Junction (lane closure + yellow diversion at k=21)",
+      "utm_x": 333679.693,
+      "utm_y": 3850387.276,
+      "support_vehicles": 176,
+      "support_subtracks": 308,
+      "quality": 0.0182,
+      "main_pair_indices": [
+        0,
+        2
+      ],
+      "branch_pair_indices": [
+        1,
+        3
+      ],
+      "main_branch_vehicle_ratio": 1.06,
+      "main_vehicle_count": 19,
+      "branch_vehicle_count": 18,
+      "min_arm_skew_deg": 86.13,
+      "arms": [
+        {
+          "angle_deg": 7.75,
+          "vehicle_count": 9,
+          "in_vehicle_count": 5,
+          "out_vehicle_count": 4,
+          "observation_count": 10,
+          "road_class": "arterial"
+        },
+        {
+          "angle_deg": 96.81,
+          "vehicle_count": 9,
+          "in_vehicle_count": 3,
+          "out_vehicle_count": 7,
+          "observation_count": 14,
+          "road_class": "branch"
+        },
+        {
+          "angle_deg": 182.94,
+          "vehicle_count": 10,
+          "in_vehicle_count": 3,
+          "out_vehicle_count": 7,
+          "observation_count": 11,
+          "road_class": "arterial"
+        },
+        {
+          "angle_deg": 270.11,
+          "vehicle_count": 9,
+          "in_vehicle_count": 8,
+          "out_vehicle_count": 1,
+          "observation_count": 11,
+          "road_class": "branch"
+        }
+      ],
+      "turn_evidence_rays_local": [
+        {
+          "before_xy": [
+            -64.63,
+            -6.9
+          ],
+          "mid_xy": [
+            -0.82,
+            -4.4
+          ],
+          "after_xy": [
+            5.8,
+            -64.74
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -4.86,
+            -64.82
+          ],
+          "mid_xy": [
+            0.53,
+            -21.29
+          ],
+          "after_xy": [
+            -40.18,
+            5.3
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -1.43,
+            -23.14
+          ],
+          "mid_xy": [
+            -1.69,
+            -17.37
+          ],
+          "after_xy": [
+            -1.63,
+            -8.72
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -1.69,
+            -17.37
+          ],
+          "mid_xy": [
+            -1.63,
+            -8.72
+          ],
+          "after_xy": [
+            -64.89,
+            -3.73
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            64.58,
+            7.37
+          ],
+          "mid_xy": [
+            30.39,
+            9.37
+          ],
+          "after_xy": [
+            -5.89,
+            64.73
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -6.21,
+            64.7
+          ],
+          "mid_xy": [
+            10.37,
+            -3.72
+          ],
+          "after_xy": [
+            64.85,
+            4.34
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -6.52,
+            64.67
+          ],
+          "mid_xy": [
+            -5.87,
+            29.86
+          ],
+          "after_xy": [
+            64.97,
+            1.85
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -42.46,
+            -14.08
+          ],
+          "mid_xy": [
+            -11.72,
+            -10.2
+          ],
+          "after_xy": [
+            -3.1,
+            10.73
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -11.72,
+            -10.2
+          ],
+          "mid_xy": [
+            -3.1,
+            10.73
+          ],
+          "after_xy": [
+            -5.32,
+            40.17
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            64.54,
+            7.72
+          ],
+          "mid_xy": [
+            -2.53,
+            1.84
+          ],
+          "after_xy": [
+            -8.33,
+            64.46
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            3.05,
+            -3.25
+          ],
+          "mid_xy": [
+            -1.07,
+            -8.17
+          ],
+          "after_xy": [
+            -3.81,
+            -8.12
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -64.31,
+            -9.42
+          ],
+          "mid_xy": [
+            10.74,
+            1.6
+          ],
+          "after_xy": [
+            20.03,
+            6.16
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            10.74,
+            1.6
+          ],
+          "mid_xy": [
+            20.03,
+            6.16
+          ],
+          "after_xy": [
+            13.48,
+            26.74
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -1.31,
+            -21.48
+          ],
+          "mid_xy": [
+            -1.62,
+            -13.49
+          ],
+          "after_xy": [
+            -5.14,
+            -0.66
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            -1.62,
+            -13.49
+          ],
+          "mid_xy": [
+            -5.14,
+            -0.66
+          ],
+          "after_xy": [
+            -64.99,
+            -1.29
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            62.82,
+            16.71
+          ],
+          "mid_xy": [
+            16.88,
+            12.25
+          ],
+          "after_xy": [
+            -1.05,
+            17.9
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            16.88,
+            12.25
+          ],
+          "mid_xy": [
+            -1.05,
+            17.9
+          ],
+          "after_xy": [
+            -3.7,
+            28.16
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -1.05,
+            17.9
+          ],
+          "mid_xy": [
+            -3.7,
+            28.16
+          ],
+          "after_xy": [
+            -9.83,
+            64.25
+          ],
+          "status": 0
+        },
+        {
+          "before_xy": [
+            41.41,
+            11.39
+          ],
+          "mid_xy": [
+            11.96,
+            8.79
+          ],
+          "after_xy": [
+            4.77,
+            10.81
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            11.96,
+            8.79
+          ],
+          "mid_xy": [
+            4.77,
+            10.81
+          ],
+          "after_xy": [
+            -6.1,
+            22.1
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            4.77,
+            10.81
+          ],
+          "mid_xy": [
+            -6.1,
+            22.1
+          ],
+          "after_xy": [
+            -6.89,
+            29.1
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            64.63,
+            6.94
+          ],
+          "mid_xy": [
+            -9.91,
+            13.85
+          ],
+          "after_xy": [
+            -6.68,
+            64.66
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            8.19,
+            -64.48
+          ],
+          "mid_xy": [
+            2.48,
+            -9.34
+          ],
+          "after_xy": [
+            -64.87,
+            -4.16
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -5.51,
+            64.77
+          ],
+          "mid_xy": [
+            -1.93,
+            19.8
+          ],
+          "after_xy": [
+            64.9,
+            3.59
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            0.77,
+            -2.66
+          ],
+          "mid_xy": [
+            2.86,
+            6.4
+          ],
+          "after_xy": [
+            -0.62,
+            21.44
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            5.64,
+            -64.75
+          ],
+          "mid_xy": [
+            0.47,
+            -24.4
+          ],
+          "after_xy": [
+            64.96,
+            2.34
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -1.16,
+            -33.69
+          ],
+          "mid_xy": [
+            -1.77,
+            -16.48
+          ],
+          "after_xy": [
+            -8.27,
+            -1.38
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -1.77,
+            -16.48
+          ],
+          "mid_xy": [
+            -8.27,
+            -1.38
+          ],
+          "after_xy": [
+            -19.73,
+            2.37
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            -8.27,
+            -1.38
+          ],
+          "mid_xy": [
+            -19.73,
+            2.37
+          ],
+          "after_xy": [
+            -52.81,
+            1.5
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            2.9,
+            -49.23
+          ],
+          "mid_xy": [
+            -48.64,
+            -0.8
+          ],
+          "after_xy": [
+            -64.77,
+            -5.42
+          ],
+          "status": 1
+        },
+        {
+          "before_xy": [
+            6.26,
+            -64.7
+          ],
+          "mid_xy": [
+            -0.74,
+            -10.4
+          ],
+          "after_xy": [
+            -64.92,
+            -3.18
+          ],
+          "status": 1
+        }
+      ]
+    }
+  ]
+}

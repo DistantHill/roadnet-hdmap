@@ -1,0 +1,73 @@
+# Default parameters verified against:
+# - Paper 1: RoadMap (ICRA 2021, arXiv:2106.02527)
+# - Paper 2: Traffic Flow-Based Crowdsourced Mapping in Complex Urban Scenario (IEEE RA-L 2023)
+
+semantic_labels:
+  0: ground
+  1: lane_line
+  2: stop_line
+  3: road_marker
+  4: crosswalk
+
+roadmap_paper1:
+  ipm_roi_length_m: 12.0       # Longitudinal ROI ahead of front camera
+  ipm_roi_width_m: 8.0         # Lateral ROI width
+  ground_plane_z_m: 0.0        # Flat ground plane assumption
+  voxel_size_m: 0.1            # 0.1 x 0.1 x 0.1 m semantic voxel voting grid
+  target_compression_kb_per_km: 36.0
+  min_vote_count: 2
+
+on_vehicle_paper2:
+  local_submap_size_m: 25.0    # 25m x 25m local semantic map packet
+  global_submap_size_m: 50.0   # 50m x 50m global semantic reference cloud
+  packet_interval_s: 5.0       # Package submap every ~5s
+  min_track_length_m: 6.0      # Filter short/unstable 3D tracking fragments
+  min_track_points: 5
+
+cloud_alignment_paper2:
+  method: "semantic_icp"       # gps_only | semantic_icp | geotransformer_npy
+  icp_max_correspondence_m: 2.0
+  gps_drift_std_xy_m: 2.5      # Meter-level GPS noise (no RTK-GPS)
+  gps_drift_std_yaw_deg: 4.0
+  geotransformer_npy_path: null
+
+topology_paper2:
+  # Step 1: Intersection Polygon extraction via DBSCAN + ConvexHull
+  crosswalk_dbscan_eps_m: 1.2
+  crosswalk_dbscan_min_samples: 5
+  stop_line_dbscan_eps_m: 1.0
+  stop_line_dbscan_min_samples: 4
+  polygon_padding_m: 1.0
+
+  # Step 2: MeanShift node clustering (3m lane-width prior, no preset K)
+  meanshift_bandwidth_m: 3.0
+  use_heading_aware_clustering: true   # Interview improvement: (x, y, cos_theta, sin_theta)
+  heading_feature_weight: 1.5
+
+  # Step 3: Adjacency matrix A_mn & noise filtering / construction adaptation
+  min_flow_support: 2                  # Interview improvement: drop rare illegal lane-changes
+  enable_time_decay: true              # Interview improvement: exponential time decay
+  time_decay_half_life_days: 14.0
+  min_effective_support: 1.5
+
+  # Step 4: Medoid reference trajectory (preserves Bulb-shape U-turn)
+  refline_method: "medoid"
+
+evaluation:
+  resample_interval_m: 5.0     # Paper 2 Sec IV: 5m interval ADE / MDE
+  match_distance_threshold_m: 2.0
+
+synthetic_scene:
+  random_seed: 42
+  num_normal_flows_per_lane: 8
+  num_uturn_flows: 8
+  outlier_ratio: 0.05          # 5% illegal lane-change noise trajectories
+
+# Optional real-dataset root pointers (override via CLI or env vars)
+dataset_roots:
+  base_dir: "${DATASETS_DIR:-/data/datasets}"
+  argoverse2: "${DATASETS_DIR:-/data/datasets}/Argoverse-2"
+  openlane_v2: "${DATASETS_DIR:-/data/datasets}/OpenLane-V2"
+  kitti: "${DATASETS_DIR:-/data/datasets}/KITTI"
+  nuscenes_mini: null
+  sind_csv_dir: null

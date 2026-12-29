@@ -1,0 +1,33 @@
+# Python & virtual environments
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+dist/
+build/
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Raw datasets & temporary renders
+data/
+datasets/
+*.parquet
+*.feather
+*.zip
+*.pt
+*.pth
+docs/media/_*.png
+
+# Keep curated showcase outputs; ignore heavy intermediate runs
+outputs/*
+!outputs/scene4_sd3d/
+outputs/scene4_sd3d/*
+!outputs/scene4_sd3d/*.glb
+!outputs/scene4_sd3d/sd3d_roam_viewer.html
+!outputs/scene4_sd3d/sd3d_metrics_summary.json
