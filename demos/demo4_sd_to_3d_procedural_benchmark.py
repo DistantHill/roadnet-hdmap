@@ -508,7 +508,7 @@ def plot_fig_p2_2(
             transform=ax.transAxes, fontsize=6.4, bbox=dict(boxstyle="round,pad=0.25", fc="#FFFFFF", ec="#94A3B8", alpha=0.93))
     ax.legend(loc="center left", fontsize=6.2, bbox_to_anchor=(0.01, 0.54))
 
-    fig.suptitle("RoadMap (ICRA 2021) Closed Loop on Procedural 3D Front-Camera Frames (J2 Canyon & J3 Redraw)", y=1.01, fontsize=11.6, fontweight="bold")
+    fig.suptitle("L2-A BEV Contour Semantic Mapping & Localization on Procedural 3D Front-Camera Streams (J2 Canyon & J3 Redraw)", y=1.01, fontsize=11.4, fontweight="bold")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=220)
     plt.close(fig)
@@ -616,7 +616,7 @@ def plot_fig_p2_3(
             transform=ax.transAxes, fontsize=6.2, bbox=dict(boxstyle="round,pad=0.25", fc="#FFFFFF", ec="#94A3B8", alpha=0.93))
     ax.legend(loc="upper right", fontsize=6.2)
 
-    fig.suptitle("Traffic Flow (RA-L 2023) + CUDA GeoTransformer Closed Loop on Ackermann 3D-Camera Submaps (J1)", y=1.01, fontsize=11.6, fontweight="bold")
+    fig.suptitle("L2-B Cloud SE(2) Submap Registration & Multi-Trip Intersection Topology on 3D-Camera Submaps (J1)", y=1.01, fontsize=11.4, fontweight="bold")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=220)
     plt.close(fig)
@@ -646,7 +646,7 @@ def plot_fig_p2_4(
         ax.plot(xs, ious, color=colors_w[idx], marker="o", lw=1.9, label=f"IoU (wear {int(w*100)}%)")
         ax_r.plot(xs, lats, color=colors_w[idx], marker="^", ls="--", lw=1.2, alpha=0.75, label=f"Lat err (wear {int(w*100)}%)")
     ax.set_xlabel("Camera Pitch Jitter σ_pitch (deg)")
-    ax.set_ylabel("RoadMap 0.2m Voxel IoU (solid)", color=PALETTE["C0"])
+    ax.set_ylabel("BEV Contour 0.2m Voxel IoU (solid)", color=PALETTE["C0"])
     ax_r.set_ylabel("ICP+EKF Mean Lateral Error (m, dashed)", color=PALETTE["C7"])
     ax.set_ylim(0.0, 1.02)
     ax_r.set_ylim(0.0, max(0.35, max(r["mean_lat_err_m"] for r in sa) * 1.25))
@@ -678,17 +678,17 @@ def plot_fig_p2_4(
     ax = axes[2]
     sc = sweeps["sweep_c_illegal_construction"]
     xs = [r["illegal_ratio"] * 100 for r in sc]
-    ax.plot(xs, [r["vanilla_precision"] * 100 for r in sc], color=PALETTE["C1"], marker="s", ls="--", lw=1.8, label="Vanilla RA-L 2023 Precision")
-    ax.plot(xs, [r["vanilla_f1"] * 100 for r in sc], color=PALETTE["C3"], marker="^", ls="--", lw=1.6, label="Vanilla RA-L 2023 F1")
-    ax.plot(xs, [r["ours_precision"] * 100 for r in sc], color=PALETTE["C2"], marker="o", lw=2.2, label="Ours (H+Sup+Decay) Precision")
-    ax.plot(xs, [r["ours_f1"] * 100 for r in sc], color=PALETTE["C0"], marker="D", lw=2.0, label="Ours (H+Sup+Decay) F1")
+    ax.plot(xs, [r["vanilla_precision"] * 100 for r in sc], color=PALETTE["C1"], marker="s", ls="--", lw=1.8, label="Position-Only Baseline Precision")
+    ax.plot(xs, [r["vanilla_f1"] * 100 for r in sc], color=PALETTE["C3"], marker="^", ls="--", lw=1.6, label="Position-Only Baseline F1")
+    ax.plot(xs, [r["ours_precision"] * 100 for r in sc], color=PALETTE["C2"], marker="o", lw=2.2, label="Ours (Heading+Sup+Decay) Precision")
+    ax.plot(xs, [r["ours_f1"] * 100 for r in sc], color=PALETTE["C0"], marker="D", lw=2.0, label="Ours (Heading+Sup+Decay) F1")
     ax.set_xlabel("Illegal Lane-Cutting Trip Ratio (%)")
     ax.set_ylabel("Active-Phase Topology Score (%)")
     ax.set_ylim(25, 108)
     ax.set_title("(c) Sweep C: Illegal Trips + Redraw (J3)")
-    ax.legend(loc="lower left", fontsize=6.6)
+    ax.legend(loc="lower left", fontsize=6.4)
 
-    fig.suptitle("Controlled 3D Benchmark Degradation Knob Sweeps Across RoadMap, GeoTransformer & Topology Modules", y=1.01, fontsize=11.5, fontweight="bold")
+    fig.suptitle("Controlled 3D Benchmark Degradation Knob Sweeps Across BEV Contour Map, SE(2) Alignment & Topology Modules", y=1.01, fontsize=11.3, fontweight="bold")
     out_path.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(out_path, dpi=220)
     plt.close(fig)

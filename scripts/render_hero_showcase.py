@@ -227,7 +227,7 @@ def main() -> None:
         draw.rectangle([0, 0, W, 48], fill=(248, 250, 252))
         draw.line([(0, 48), (W, 48)], fill=BORDER, width=1)
         draw.text((16, 7), "roadnet-hdmap · Crowdsourced Lane-Level Mapping Closed Loop", font=F_TITLE, fill=INK)
-        sub = "Real Fuping L1 SD Seeds  →  Procedural 3D Roamable Benchmark  →  RoadMap BEV + CUDA GeoTransformer + Traffic Flow"
+        sub = "L1 Macro SD Engine  →  Procedural 3D Benchmark  →  L2-A BEV Contour Mapping & L2-B Cloud Alignment / Topology"
         draw.text((16, 29), sub, font=F_SUB, fill=MUTED)
         badge_txt = "J3 · Construction Cones & Redraw" if is_j3 else "J1 · Asymmetric 6:2 & Bulb U-Turn"
         badge_c = C1_OCHRE if is_j3 else C2_TEAL
@@ -318,7 +318,7 @@ def main() -> None:
         draw.text((cx + 212, py0 + 254), f"Visible fg pts: {len(ipm.points)}", font=F_XS, fill=MUTED)
         # RoadMap KPI bar at bottom of center panel
         draw.rectangle([cx + 4, py0 + 388, cx + cw - 4, py0 + ph - 6], fill=PANEL_BG, outline=GRID)
-        draw.text((cx + 12, py0 + 396), "RoadMap (ICRA 2021) Closed Loop:", font=F_SM_B, fill=INK)
+        draw.text((cx + 12, py0 + 396), "L2-A BEV Contour Semantic Mapping:", font=F_SM_B, fill=INK)
         draw.text((cx + 12, py0 + 414), "Canyon PGO: 4.47→0.97 m | RETR_CCOMP: 12.2 KB/km (90.4×)", font=F_XS, fill=C2_TEAL)
         _draw_panel_frame(draw, cx, py0, cw, ph, "2. Ego Front-Cam (z=1.45m, pitch=-6°)", "SE(3) Z-buf", C4_VIOLET)
 
@@ -370,7 +370,7 @@ def main() -> None:
             status = "Aligning ±2.5m/±15°..." if snap < 0.85 else "CUDA GeoTransformer Locked (zero-shot)"
             draw.text((rx + 12, py0 + 396), status, font=F_SM_B, fill=C1_OCHRE if snap < 0.85 else C2_TEAL)
             draw.text((rx + 12, py0 + 414), "RR@0.5m: 94.4% · 2.1 cm · Medoid ADE 0.055 vs Rule 1.86 m", font=F_XS, fill=INK)
-            _draw_panel_frame(draw, rx, py0, rw, ph, "3. GeoTransformer + Bulb U-Turn", "cuda:0", C2_TEAL)
+            _draw_panel_frame(draw, rx, py0, rw, ph, "3. L2-B SE(2) Align & Bulb U-Turn", "cuda:0", C2_TEAL)
         else:
             # Animate J3 Pass-by-Pass Voxel Forgetting Curve!
             n_show = max(1, int(round(u * len(j3_hist))))
