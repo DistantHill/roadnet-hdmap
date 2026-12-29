@@ -4,7 +4,7 @@
 [![Python 3.11+](https://img.shields.io/badge/Python-3.11%2B-1D5B9B.svg)](#42-run-python-l2--sd3d-benchmark-cpu-mode-vs-cuda-mode)
 [![PyTorch CUDA](https://img.shields.io/badge/PyTorch-CUDA%20Optional-1F7A5C.svg)](#42-run-python-l2--sd3d-benchmark-cpu-mode-vs-cuda-mode)
 [![Tests](https://img.shields.io/badge/Tests-CTest%205%2F5%20%7C%20Pytest%2031%20passed-1F7A5C.svg)](#4-quick-start-reproducible-from-clean-clone)
-[![License: MIT](https://img.shields.io/badge/License-MIT-64748B.svg)](LICENSE)
+[![License: MITNC-1.0](https://img.shields.io/badge/License-MITNC--1.0-64748B.svg)](LICENSE)
 
 > **End-to-End Architecture:** **`cpp/`** implements a standalone, zero-database C++20 **`L1` Macro SD Road-Network Engine** (`Refine → Detect v4.2 → Clip → Fit → Network`, `844.2 km`, `F1 = 0.930`) with built-in CSV/GeoJSON I/O and `5/5` CTest checks. Exported urban junction seeds (`fuping_l1_sd_seeds.json`) feed directly into **`src/crowdsourced_map/`**, which generates a **procedural `SD→3D` roamable benchmark** (`.glb` meshes + zero-CDN WebGL viewer + `SE(3)` front-camera renderer). Rendered camera frames and Ackermann trajectories close the loop through **`L2-A` (`18.8 KB/km` BEV contour mapping & EKF localization)** and **`L2-B` (CUDA `SE(2)` submap registration & trajectory topology)**.
 
@@ -198,3 +198,7 @@ roadnet-hdmap/
 ## Acknowledgments
 
 The L2 semantic mapping, cloud `SE(2)` registration, and geometry-driven intersection topology design draws architectural inspiration from prior research on lightweight crowdsourced semantic mapping and traffic-flow topology generation by Qin et al. (*RoadMap*, ICRA 2021, `arXiv:2106.02527`; *Traffic Flow-Based Crowdsourced Mapping in Complex Urban Scenario*, IEEE RA-L 2023) as well as geometric transformer point-cloud registration (*GeoTransformer*, CVPR 2022).
+
+## License
+
+Released under the [MIT + NO CLAUDE License (MITNC-1.0)](LICENSE) (`SPDX-License-Identifier: LicenseRef-MITNC-1.0`, source-available; not OSI-approved open source).
