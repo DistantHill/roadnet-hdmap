@@ -67,7 +67,7 @@ RoadNetwork NetworkStage::run(std::span<const RoadCenterline> centerlines,
         const auto& cand = *detected.at(*intersection_id);
         connectivity = cand.connectivity_status;
         if (connectivity == 1 && confirmed_ids.count(*intersection_id) > 0 &&
-            distance(pt, cand.center) <= std::max(1e-6, config.endpoint_snap_radius_m)) {
+            distance(pt, cand.center) <= std::max(1e-4, config.endpoint_snap_radius_m)) {
           const auto existing = intersection_to_node.find(*intersection_id);
           if (existing != intersection_to_node.end()) {
             return existing->second;

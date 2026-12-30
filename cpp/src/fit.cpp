@@ -3,10 +3,13 @@
 #include <algorithm>
 #include <chrono>
 #include <cmath>
+#include <cstdint>
 #include <map>
+#include <optional>
 #include <set>
 #include <stdexcept>
 #include <tuple>
+#include <unordered_map>
 #include <vector>
 
 namespace roadnet::l1 {
@@ -48,7 +51,67 @@ double compute_quantile(std::vector<double> values, double fraction) {
   return values[idx];
 }
 
-bool same_corridor(const CorridorFragment& a, const CorridorFragment& b, double tolerance_m) {
+constexpr std::size_t kCompareSamples = 33;
+
+struct RouteKey {
+  std::int64_t from_id = 0;
+  std::int64_t to_id = 0;
+  std::int64_t fx = 0;
+  std::int64_t fy = 0;
+  std::int32_t from_kind = 0;
+  std::int32_t to_kind = 0;
+  std::uint8_t spatial = 0;
+
+  bool operator==(const RouteKey& o) const noexcept {
+    return from_kind == o.from_kind && to_kind == o.to_kind &&
+           from_id == o.from_id && to_id == o.to_id &&
+           fx == o.fx && fy == o.fy && spatial == o.spatial;
+  }
+};
+
+inline std::uint64_t mix64_route(std::uint64_t x) noexcept {
+  x ^= x >> 30;
+  x *= 0xbf58476d1ce4e5b9ULL;
+  x ^= x >> 27;
+  x *= 0x94d049bb133111ebULL;
+  x ^= x >> 31;
+  return x;
+}
+
+struct RouteKeyHash {
+  std::size_t operator()(const RouteKey& k) const noexcept {
+    std::uint64_t h = mix64_route(static_cast<std::uint64_t>(k.from_id) + 0x9e3779b97f4a7c15ULL);
+    h = mix64_route(h ^ (static_cast<std::uint64_t>(k.to_id) + 0x517cc1b727220a95ULL));
+    h = mix64_route(h ^ (static_cast<std::uint64_t>(k.fx) + 0x6c62272e07bb0142ULL));
+    h = mix64_route(h ^ (static_cast<std::uint64_t>(k.fy) + 0x94d049bb133111ebULL));
+    const std::uint64_t kinds =
+        (static_cast<std::uint64_t>(static_cast<std::uint32_t>(k.from_kind)) << 32) |
+        static_cast<std::uint32_t>(k.to_kind);
+    h = mix64_route(h ^ kinds ^ static_cast<std::uint64_t>(k.spatial));
+    return static_cast<std::size_t>(h);
+  }
+};
+
+inline std::int64_t route_cell(double v, double cell_w) {
+  return static_cast<std::int64_t>(std::floor(v / cell_w));
+}
+
+RouteKey make_route_key(const CorridorFragment& f, double cell_w) {
+  const bool exact_pair = f.from_intersection_id.has_value() && f.to_intersection_id.has_value();
+  return RouteKey{
+      .from_id = f.from_intersection_id.value_or(0),
+      .to_id = f.to_intersection_id.value_or(0),
+      .fx = exact_pair ? 0 : route_cell(f.geometry.front().x, cell_w),
+      .fy = exact_pair ? 0 : route_cell(f.geometry.front().y, cell_w),
+      .from_kind = static_cast<std::int32_t>(f.from_kind),
+      .to_kind = static_cast<std::int32_t>(f.to_kind),
+      .spatial = static_cast<std::uint8_t>(exact_pair ? 0 : 1),
+  };
+}
+
+bool same_corridor_cached(const CorridorFragment& a, const Polyline2D& a_rep,
+                          const CorridorFragment& b, std::optional<Polyline2D>& b_rep,
+                          double tolerance_m) {
   if (a.from_kind != b.from_kind || a.to_kind != b.to_kind ||
       a.from_intersection_id != b.from_intersection_id ||
       a.to_intersection_id != b.to_intersection_id) {
@@ -58,11 +121,11 @@ bool same_corridor(const CorridorFragment& a, const CorridorFragment& b, double 
       distance(a.geometry.back(), b.geometry.back()) > tolerance_m) {
     return false;
   }
-  constexpr std::size_t kCompareSamples = 33;
-  const Polyline2D sa = resample_polyline_by_count(a.geometry, kCompareSamples);
-  const Polyline2D sb = resample_polyline_by_count(b.geometry, kCompareSamples);
+  if (!b_rep.has_value()) {
+    b_rep = resample_polyline_by_count(b.geometry, kCompareSamples);
+  }
   for (std::size_t i = 0; i < kCompareSamples; ++i) {
-    if (distance(sa[i], sb[i]) > tolerance_m) {
+    if (distance(a_rep[i], (*b_rep)[i]) > tolerance_m) {
       return false;
     }
   }
@@ -196,21 +259,67 @@ std::vector<RoadCenterline> FitStage::run(std::span<const CorridorFragment> frag
 
   const auto start_clock = std::chrono::steady_clock::now();
   std::vector<std::vector<CorridorFragment>> groups;
+  std::vector<Polyline2D> group_reps;
+  std::unordered_map<RouteKey, std::vector<std::size_t>, RouteKeyHash> route_index;
+  const double cell_w = std::max(config.route_group_distance_m * 1.001, 1e-6);
+
   for (const auto& orig : fragments) {
     if (orig.geometry.size() < 2 || polyline_length(orig.geometry) <= 0.0) {
       continue;
     }
     CorridorFragment frag = orig;
     canonicalize_fragment(frag, directed);
-    auto found = std::find_if(groups.begin(), groups.end(), [&](const auto& existing) {
-      return same_corridor(existing.front(), frag, config.route_group_distance_m);
-    });
-    if (found == groups.end()) {
-      groups.push_back({std::move(frag)});
+    const RouteKey key = make_route_key(frag, cell_w);
+    std::optional<Polyline2D> frag_rep;
+    std::size_t matched = groups.size();
+
+    if (key.spatial == 0) {
+      if (const auto it = route_index.find(key); it != route_index.end()) {
+        for (const std::size_t gidx : it->second) {
+          if (same_corridor_cached(groups[gidx].front(), group_reps[gidx], frag, frag_rep,
+                                   config.route_group_distance_m)) {
+            matched = gidx;
+            break;
+          }
+        }
+      }
     } else {
-      found->push_back(std::move(frag));
+      for (std::int64_t dx = -1; dx <= 1; ++dx) {
+        for (std::int64_t dy = -1; dy <= 1; ++dy) {
+          RouteKey probe = key;
+          probe.fx += dx;
+          probe.fy += dy;
+          const auto it = route_index.find(probe);
+          if (it == route_index.end()) {
+            continue;
+          }
+          for (const std::size_t gidx : it->second) {
+            if (gidx >= matched) {
+              break;
+            }
+            if (same_corridor_cached(groups[gidx].front(), group_reps[gidx], frag, frag_rep,
+                                     config.route_group_distance_m)) {
+              matched = gidx;
+              break;
+            }
+          }
+        }
+      }
+    }
+
+    if (matched == groups.size()) {
+      const std::size_t gidx = groups.size();
+      group_reps.push_back(frag_rep.has_value()
+                               ? std::move(*frag_rep)
+                               : resample_polyline_by_count(frag.geometry, kCompareSamples));
+      groups.push_back({std::move(frag)});
+      route_index[key].push_back(gidx);
+    } else {
+      groups[matched].push_back(std::move(frag));
     }
   }
+  route_index.clear();
+  std::vector<Polyline2D>().swap(group_reps);
 
   std::vector<RoadCenterline> centerlines;
   std::int64_t rejected_groups = 0;
@@ -239,9 +348,21 @@ std::vector<RoadCenterline> FitStage::run(std::span<const CorridorFragment> frag
     }
 
     // Equal-total-weight-per-unique-vehicle Huber IRLS at each arc-length station.
+    // Anchored intersection endpoints are locked verbatim and interior updates are
+    // shifted relative to the current estimate to prevent floating-point cancellation
+    // at large projected coordinates (e.g., UTM easting/northing).
+    const auto& group_first = group.front();
     Polyline2D center;
     center.reserve(sample_count);
     for (std::size_t s = 0; s < sample_count; ++s) {
+      if (s == 0 && group_first.from_kind == EndpointKind::kIntersection) {
+        center.push_back(group_first.geometry.front());
+        continue;
+      }
+      if (s == sample_count - 1 && group_first.to_kind == EndpointKind::kIntersection) {
+        center.push_back(group_first.geometry.back());
+        continue;
+      }
       std::vector<double> xs;
       std::vector<double> ys;
       xs.reserve(group.size());
@@ -250,21 +371,22 @@ std::vector<RoadCenterline> FitStage::run(std::span<const CorridorFragment> frag
         xs.push_back(line[s].x);
         ys.push_back(line[s].y);
       }
-      Point2D est{compute_quantile(xs, 0.5), compute_quantile(ys, 0.5)};
+      Point2D est{compute_quantile(std::move(xs), 0.5), compute_quantile(std::move(ys), 0.5)};
       for (int iter = 0; iter < 12; ++iter) {
-        double sx = 0.0;
-        double sy = 0.0;
+        const Point2D ref = est;
+        double sum_dx = 0.0;
+        double sum_dy = 0.0;
         double wsum = 0.0;
         for (std::size_t i = 0; i < group.size(); ++i) {
-          const double d = distance(resampled[i][s], est);
+          const double d = distance(resampled[i][s], ref);
           const double huber_w = (d > config.huber_delta_m) ? (config.huber_delta_m / d) : 1.0;
           const double w = huber_w / static_cast<double>(vehicle_counts.at(group[i].vehicle_id));
-          sx += w * resampled[i][s].x;
-          sy += w * resampled[i][s].y;
+          sum_dx += w * (resampled[i][s].x - ref.x);
+          sum_dy += w * (resampled[i][s].y - ref.y);
           wsum += w;
         }
-        const Point2D next{sx / wsum, sy / wsum};
-        const double delta = distance(next, est);
+        const Point2D next{ref.x + sum_dx / wsum, ref.y + sum_dy / wsum};
+        const double delta = distance(next, ref);
         est = next;
         if (delta < 1e-8) {
           break;
@@ -276,14 +398,18 @@ std::vector<RoadCenterline> FitStage::run(std::span<const CorridorFragment> frag
     center = smooth_polyline_constrained(center, config.smoothing_lambda);
 
     bool corridor_supported = true;
+    const auto min_support = static_cast<std::size_t>(config.min_support_vehicles);
     for (const Point2D p : center) {
       std::set<std::int64_t> cov_vehicles;
       for (const auto& f : group) {
         if (distance_to_polyline(p, f.geometry) <= config.route_group_distance_m) {
           cov_vehicles.insert(f.vehicle_id);
+          if (cov_vehicles.size() >= min_support) {
+            break;
+          }
         }
       }
-      if (static_cast<std::int64_t>(cov_vehicles.size()) < config.min_support_vehicles) {
+      if (cov_vehicles.size() < min_support) {
         corridor_supported = false;
         break;
       }

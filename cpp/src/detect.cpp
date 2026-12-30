@@ -567,7 +567,7 @@ DetectOutput DetectStage::run(std::span<const RefinedPoint> points,
   DetectOutput out;
   std::vector<DetectCandidate> candidates;
   SpatialGrid2D turn_grid(config.cluster_eps_m);
-  std::unordered_set<std::int64_t> sharp_turn_points;
+  std::vector<int64_t> sharp_turn_points;
 
   // 1. Sliding-window turn-anchor extraction & 3-point local deflection gate (30s chord filter).
   const auto win = static_cast<std::size_t>(config.turn_window_each_side);
@@ -592,7 +592,13 @@ DetectOutput DetectStage::run(std::span<const RefinedPoint> points,
                                        tri_win[2].position.x - tri_win[1].position.x);
           if (std::abs(std::remainder(h2 - h1, kTwoPi)) * kRadToDeg >
               config.max_crossing_turn_deg) {
-            sharp_turn_points.insert(tri_win[1].point_id);
+            const bool in_scope =
+                !active_bounds.has_value() ||
+                accepts_box(BoundingBox2D::from_segment(tri_win[0].position, tri_win[1].position)) ||
+                accepts_box(BoundingBox2D::from_segment(tri_win[1].position, tri_win[2].position));
+            if (in_scope) {
+              sharp_turn_points.push_back(tri_win[1].point_id);
+            }
           }
         }
         tri_win.pop_front();
@@ -641,6 +647,10 @@ DetectOutput DetectStage::run(std::span<const RefinedPoint> points,
     turn_by_point.emplace(out.turn_anchors[i].vertex_point_id, i);
   }
 
+  std::sort(sharp_turn_points.begin(), sharp_turn_points.end());
+  sharp_turn_points.erase(std::unique(sharp_turn_points.begin(), sharp_turn_points.end()),
+                          sharp_turn_points.end());
+
   std::vector<TrackSegment> cross_segments;
   std::vector<ArmSegment> arm_segments;
   std::int64_t skipped_turning_chords = 0;
@@ -679,12 +689,14 @@ DetectOutput DetectStage::run(std::span<const RefinedPoint> points,
     if ((config.exclude_turn_adjacent_chords &&
          (turn_by_point.count(s.from_point_id) || turn_by_point.count(s.to_point_id))) ||
         (config.max_crossing_turn_deg > 0.0 &&
-         (sharp_turn_points.count(s.from_point_id) || sharp_turn_points.count(s.to_point_id)))) {
+         (std::binary_search(sharp_turn_points.begin(), sharp_turn_points.end(), s.from_point_id) ||
+          std::binary_search(sharp_turn_points.begin(), sharp_turn_points.end(), s.to_point_id)))) {
       ++skipped_turning_chords;
       continue;
     }
     cross_segments.push_back(s);
   }
+  std::vector<std::int64_t>().swap(sharp_turn_points);
 
   std::sort(cross_segments.begin(), cross_segments.end(),
             [](const TrackSegment& a, const TrackSegment& b) {
@@ -692,18 +704,22 @@ DetectOutput DetectStage::run(std::span<const RefinedPoint> points,
             });
 
   if (config.saturation_max_vehicles > 0) {
-    DirectionalSaturationGrid sat_grid(config.saturation_cell_m, config.saturation_dir_bins,
-                                       config.saturation_max_vehicles);
-    std::vector<TrackSegment> admitted;
-    admitted.reserve(cross_segments.size() / 2 + 1);
-    for (const auto& s : cross_segments) {
-      if (sat_grid.try_admit_segment(s.from, s.to, s.heading_rad, s.vehicle_id)) {
-        admitted.push_back(s);
-      } else {
-        ++skipped_saturated;
+    std::size_t write_idx = 0;
+    {
+      DirectionalSaturationGrid sat_grid(config.saturation_cell_m, config.saturation_dir_bins,
+                                         config.saturation_max_vehicles);
+      for (std::size_t i = 0; i < cross_segments.size(); ++i) {
+        if (sat_grid.try_admit_segment(cross_segments[i].from, cross_segments[i].to,
+                                       cross_segments[i].heading_rad,
+                                       cross_segments[i].vehicle_id)) {
+          cross_segments[write_idx++] = cross_segments[i];
+        } else {
+          ++skipped_saturated;
+        }
       }
-    }
-    cross_segments = std::move(admitted);
+    }  // Release sat_grid before shrinking cross_segments.
+    cross_segments.resize(write_idx);
+    cross_segments.shrink_to_fit();
   }
   const auto admitted_segments = static_cast<std::int64_t>(cross_segments.size());
 

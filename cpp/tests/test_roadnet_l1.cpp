@@ -538,6 +538,131 @@ void test_end_to_end_corridor_and_geojson() {
   std::filesystem::remove_all(tmp_dir);
 }
 
+void test_county_scale_fit_and_endpoint_lock() {
+  // Large UTM-like coordinate offset to catch catastrophic floating-point cancellation
+  // and verify L1-SCALE-01 verbatim intersection endpoint locking + 100 um snap tolerance.
+  constexpr double kUtmX = 340000.0;
+  constexpr double kUtmY = 3840000.0;
+  const Point2D n_a{kUtmX, kUtmY};
+  const Point2D n_b{kUtmX + 200.0, kUtmY};
+
+  std::vector<CorridorFragment> frags;
+  for (int v = 1; v <= 4; ++v) {
+    const double jitter = (static_cast<double>(v % 2) - 0.5) * 0.8;
+    // Exact dual-intersection corridor (tests O(1) RouteKey bucket)
+    frags.push_back(CorridorFragment{
+        .fragment_id = static_cast<std::int64_t>(frags.size()) + 1,
+        .vehicle_id = v,
+        .subtrack_id = 1,
+        .geometry = {{n_a.x, n_a.y}, {kUtmX + 100.0, kUtmY + jitter}, {n_b.x, n_b.y}},
+        .length_m = 200.0,
+        .heading_rad = 0.0,
+        .from_kind = EndpointKind::kIntersection,
+        .to_kind = EndpointKind::kIntersection,
+        .from_intersection_id = 10,
+        .to_intersection_id = 20,
+        .quality_flags = kFlagNone,
+    });
+    // Missing-ID corridor (tests spatial 3x3 cell fallback grouping)
+    const double oy = kUtmY + 60.0;
+    frags.push_back(CorridorFragment{
+        .fragment_id = static_cast<std::int64_t>(frags.size()) + 1,
+        .vehicle_id = v,
+        .subtrack_id = 2,
+        .geometry = {{kUtmX, oy + 0.05 * v}, {kUtmX + 100.0, oy + jitter}, {kUtmX + 200.0, oy}},
+        .length_m = 200.0,
+        .heading_rad = 0.0,
+        .from_kind = EndpointKind::kTerminal,
+        .to_kind = EndpointKind::kTerminal,
+        .from_intersection_id = std::nullopt,
+        .to_intersection_id = std::nullopt,
+        .quality_flags = kFlagNone,
+    });
+  }
+
+  // Add 120 distinct parallel dual-intersection corridors to exercise hash bucketing.
+  for (int c = 0; c < 120; ++c) {
+    const double cy = kUtmY + 200.0 + static_cast<double>(c) * 20.0;
+    for (int v = 1; v <= 2; ++v) {
+      frags.push_back(CorridorFragment{
+          .fragment_id = static_cast<std::int64_t>(frags.size()) + 1,
+          .vehicle_id = v,
+          .subtrack_id = 10 + c,
+          .geometry = {{kUtmX, cy}, {kUtmX + 80.0, cy + 0.1 * v}, {kUtmX + 160.0, cy}},
+          .length_m = 160.0,
+          .heading_rad = 0.0,
+          .from_kind = EndpointKind::kIntersection,
+          .to_kind = EndpointKind::kIntersection,
+          .from_intersection_id = 100 + c * 2,
+          .to_intersection_id = 101 + c * 2,
+          .quality_flags = kFlagNone,
+      });
+    }
+  }
+
+  FitConfig fit_cfg{};
+  fit_cfg.min_support_vehicles = 2;
+  fit_cfg.route_group_distance_m = 4.0;
+  fit_cfg.smoothing_lambda = 1.0;
+  StageMetrics fm{};
+  const auto centerlines = FitStage::run(frags, fit_cfg, false, &fm);
+
+  ROADNET_CHECK(fm.route_groups == 122,
+                "expected 122 grouped corridors, got " + std::to_string(fm.route_groups));
+  ROADNET_CHECK(centerlines.size() == 122,
+                "expected 122 fitted centerlines, got " + std::to_string(centerlines.size()));
+
+  // Verify anchored intersection endpoints remain locked verbatim (zero drift).
+  bool found_anchored = false;
+  for (const auto& cl : centerlines) {
+    if (cl.from_intersection_id == 10 && cl.to_intersection_id == 20) {
+      found_anchored = true;
+      ROADNET_CHECK(distance(cl.geometry.front(), n_a) == 0.0,
+                    "anchored start endpoint drifted during FitStage");
+      ROADNET_CHECK(distance(cl.geometry.back(), n_b) == 0.0,
+                    "anchored end endpoint drifted during FitStage");
+    }
+  }
+  ROADNET_CHECK(found_anchored, "missing anchored corridor (10 -> 20) in fitted output");
+
+  // Verify NetworkStage accepts sub-100 um IEEE-754 drift and snaps cleanly.
+  std::vector<IntersectionNode> nodes{
+      {.intersection_id = 10, .center = n_a, .support_vehicles = 4, .support_subtracks = 4,
+       .member_candidates = 1, .p95_radius_m = 5.0, .quality_score = 1.0, .connectivity_status = 1},
+      {.intersection_id = 20, .center = n_b, .support_vehicles = 4, .support_subtracks = 4,
+       .member_candidates = 1, .p95_radius_m = 5.0, .quality_score = 1.0, .connectivity_status = 1},
+  };
+  std::vector<TurnAnchor> turns{
+      {.candidate_id = 1, .intersection_id = 10, .vehicle_id = 1, .subtrack_id = 1,
+       .before_point_id = 1, .vertex_point_id = 2, .after_point_id = 3,
+       .incoming_segment_id = 1, .outgoing_segment_id = 2,
+       .before = n_a, .vertex = n_a, .after = n_a, .confirmed_connection = true},
+      {.candidate_id = 2, .intersection_id = 20, .vehicle_id = 1, .subtrack_id = 1,
+       .before_point_id = 4, .vertex_point_id = 5, .after_point_id = 6,
+       .incoming_segment_id = 3, .outgoing_segment_id = 4,
+       .before = n_b, .vertex = n_b, .after = n_b, .confirmed_connection = true},
+  };
+  RoadCenterline jittered{};
+  for (const auto& cl : centerlines) {
+    if (cl.from_intersection_id == 10 && cl.to_intersection_id == 20) {
+      jittered = cl;
+      break;
+    }
+  }
+  jittered.geometry.front().x += 2.5e-5;  // 25 um drift (> legacy 1 um check, < 100 um guard)
+  jittered.geometry.back().y -= 2.5e-5;
+  NetworkConfig net_cfg{};
+  net_cfg.endpoint_snap_radius_m = 0.0;  // Exercise the 1e-4 m floor directly
+  StageMetrics nm{};
+  const auto net = NetworkStage::run(std::span<const RoadCenterline>(&jittered, 1), nodes, turns,
+                                     10.0, net_cfg, &nm);
+  ROADNET_CHECK(net.edges.size() == 1, "expected jittered anchored edge to snap cleanly");
+  ROADNET_CHECK(distance(net.edges.front().geometry.front(), n_a) == 0.0,
+                "network edge start was not snapped verbatim to node position");
+  ROADNET_CHECK(distance(net.edges.front().geometry.back(), n_b) == 0.0,
+                "network edge end was not snapped verbatim to node position");
+}
+
 }  // namespace
 
 int main(int argc, char** argv) {
@@ -558,6 +683,9 @@ int main(int argc, char** argv) {
   }
   if (should_run("end_to_end_corridor_and_geojson")) {
     test_end_to_end_corridor_and_geojson();
+  }
+  if (should_run("county_scale_fit_and_endpoint_lock")) {
+    test_county_scale_fit_and_endpoint_lock();
   }
 
   if (g_failures > 0) {
