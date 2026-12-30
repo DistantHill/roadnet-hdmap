@@ -23,7 +23,7 @@ import numpy as np
 from PIL import Image, ImageDraw, ImageFont
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "src"))
+sys.path.insert(0, str(ROOT / "src" / "python"))
 
 from crowdsourced_map.data_types import SemanticLabel
 from crowdsourced_map.on_vehicle.ipm_semantic_mapper import (

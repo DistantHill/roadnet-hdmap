@@ -6,10 +6,10 @@ __pycache__/
 .pytest_cache/
 .mypy_cache/
 dist/
-build/
 
 # C++ build artifacts
-cpp/build/
+/build/
+/src/cpp/build/
 CMakeCache.txt
 CMakeFiles/
 .cmake/
@@ -20,7 +20,7 @@ CMakeFiles/
 .DS_Store
 Thumbs.db
 
-# Raw datasets & temporary renders (anchored to repo root so src/crowdsourced_map/datasets/*.py stays tracked)
+# Raw datasets & temporary renders (anchored to repo root so src/python/crowdsourced_map/datasets/*.py stays tracked)
 /data/
 /datasets/
 /datasets_bundle/

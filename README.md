@@ -1,10 +1,10 @@
 <div align="center">
   <h1>RoadNet-HDMap</h1>
-  <p>From city-scale GPS trajectories to procedural 3D scenes and lane-level semantic maps</p>
+  <p>From noisy GPS trajectories to procedural 3D scenes and lane-level semantic maps</p>
   <p>
-    <a href="#c20-macro-engine"><img src="https://img.shields.io/badge/Engine-C%2B%2B20%20Zero%20Deps-1D5B9B.svg" alt="C++20 Zero Deps"></a>
-    <a href="#python-lane-level-mapping--3d-benchmark"><img src="https://img.shields.io/badge/Python-3.11%2B-1D5B9B.svg" alt="Python 3.11+"></a>
-    <a href="#python-lane-level-mapping--3d-benchmark"><img src="https://img.shields.io/badge/PyTorch-CUDA%20Optional-1F7A5C.svg" alt="PyTorch CUDA Optional"></a>
+    <a href="#macro-engine-c20"><img src="https://img.shields.io/badge/Engine-C%2B%2B20%20Zero%20Deps-1D5B9B.svg" alt="C++20 Zero Deps"></a>
+    <a href="#python-mapping--3d-benchmark"><img src="https://img.shields.io/badge/Python-3.11%2B-1D5B9B.svg" alt="Python 3.11+"></a>
+    <a href="#python-mapping--3d-benchmark"><img src="https://img.shields.io/badge/PyTorch-CUDA%20Optional-1F7A5C.svg" alt="PyTorch CUDA Optional"></a>
     <a href="#quick-start"><img src="https://img.shields.io/badge/Tests-CTest%206%20%7C%20Pytest%2035-1F7A5C.svg" alt="Tests"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-64748B.svg" alt="License MITNC-1.1"></a>
   </p>
@@ -23,11 +23,12 @@
 
 ## Overview
 
-RoadNet-HDMap reconstructs continuous standard-definition road graphs directly from noisy vehicle GPS traces and closes the loop down to lane-level semantic maps. Exported urban junction seeds drive a kinematic 3D road simulator whose rendered front-camera frames validate localization, submap registration, and multi-trip topology extraction.
+RoadNet-HDMap reconstructs continuous standard-definition road graphs from raw vehicle GPS traces and closes the loop down to lane-level semantic maps inside a procedural 3D benchmark. A zero-dependency C++20 engine feeds real urban junction skeletons into a kinematic front-camera simulator to validate on-vehicle mapping, cloud submap registration, and multi-trip topology extraction.
 
-- **Macro Road-Network Engine** — Standalone zero-dependency C++20 pipeline in [`cpp/`](cpp/) turning raw freight GPS into connected GeoJSON road graphs with built-in CSV and JSON I/O, hash-indexed corridor fitting, and county-scale memory compaction.
-- **Procedural SD-to-3D Simulator** — Real urban junction seeds lofted into glTF meshes, Z-buffered pinhole camera frames, Ackermann vehicle motion, and a standalone WebGL viewer.
-- **Crowdsourced Lane-Level Mapping** — Compact BEV contour compression, GNSS-denied pose-graph optimization, semantic EKF localization, coarse-to-fine `SE(2)` neural submap registration, and multi-trip intersection topology recovery.
+- **Macro Road-Network Engine** — Standalone C++20 pipeline in `src/cpp/` converting noisy trajectories into connected GeoJSON road graphs via directional saturation, angle purification, equal-arm recentering, and hash-indexed fitting.
+- **Procedural 3D Benchmark** — Extrudes real urban junction seeds into metric glTF meshes driven by Ackermann vehicle motion, Z-buffered pinhole rendering, and an offline WebGL viewer in `src/python/crowdsourced_map/sd3d_benchmark/`.
+- **On-Vehicle Semantic Mapping** — Near-field BEV contour compression, GNSS-denied pose-graph optimization, temporal decay fusion for work zones, and semantic ICP with EKF localization.
+- **Cloud Alignment & Topology** — Rigid-invariant coarse-to-fine SE(2) neural submap registration paired with heading-aware trajectory clustering and kinematic Medoid reference lines.
 
 ## System Pipeline
 
@@ -35,158 +36,145 @@ RoadNet-HDMap reconstructs continuous standard-definition road graphs directly f
 flowchart LR
     A[Raw GPS Traces] --> B[Macro Road-Network Engine]
     B --> C[Urban Junction Seeds]
-    C --> D[Procedural 3D Simulator]
+    C --> D[Procedural 3D Benchmark]
     D --> E[Rendered Camera Frames]
-    E --> F[BEV Mapping and EKF]
-    E --> G[Coarse-to-Fine SE2 Registration]
+    E --> F[On-Vehicle BEV Mapping and EKF]
+    E --> G[Cloud SE2 Submap Alignment]
     E --> H[Intersection Topology]
 ```
 
 <p align="center">
-  <img src="docs/media/l1_sdmap_pipeline_showcase.gif" width="100%" alt="RoadNet macro road-network pipeline from raw GPS trajectories to an 844.2 km connected road graph">
+  <img src="docs/media/l1_sdmap_pipeline_showcase.gif" width="100%" alt="RoadNet macro road-network pipeline from raw GPS trajectories to a connected road graph">
 </p>
 
-The macro engine runs in four stages:
+The system is organized into four cohesive layers sharing unified metric coordinates and semantic schemas:
 
-1. **Directional Saturation & Streaming Spatial Index** — A 10 m by 12-direction grid capped at 12 tracks per bin, paired with a 36-bit AABB mask and 2 m superpoint DBSCAN, bounds crossing-pair and clustering cost to a constant plateau in dense corridors, while turning-point bypass retains sparse rural branches.
-2. **Turning-Chord & Crossing-Angle Purification** — A 3-point local deflection gate under 20 deg combined with a decoupled 60 deg crossing-pair gate removes 287,825 shortcut chords, cutting crossing candidates by 89.8% and speeding up junction detection by 4.12x.
-3. **Mega-Cluster Splitting & Equal-Arm Huber Recentering** — Recursive Weiszfeld halving and corridor turn-peak splitting eliminate every cluster longer than 300 m, while equal topological weighting per straight approach arm removes main-to-branch center drift.
-4. **Grade-Separated Gating & County-Scale Fitting** — Strict turn-connectivity gating prevents false cuts on highway overpasses, while hash-indexed corridor grouping, relative-coordinate Huber IRLS with locked intersection endpoints, and an `O(N)` pentadiagonal `LDL^T` smoother scale reconstruction to a full 1,245 km² county graph.
+1. **Macro SD Road-Network Engine** — A 10 m directional saturation grid bounds crossing-pair density in busy corridors while turning-point bypass retains sparse rural branches. Local deflection and crossing-angle gates strip shortcut chords, recursive splitting with equal-arm Huber recentering removes arterial center drift, and hash-indexed relative-coordinate fitting with locked junction endpoints scales cleanly across full-county road networks.
+2. **Procedural SD-to-3D Closed-Loop Benchmark** — Real junction skeletons are lofted into metric 3D road geometry with median islands, skewed arterial canyons, and dynamic work-zone assets. Simulated Ackermann vehicles render synchronized RGB and semantic camera frames without external rendering dependencies.
+3. **On-Vehicle Semantic Mapping & Localization** — Front-camera semantics project into near-field BEV grids, fuse across passes with exponential decay to clear obsolete work-zone markings, compress into vector contours, and constrain localization through pose-graph optimization plus semantic ICP and EKF filtering.
+4. **Cloud Submap Alignment & Intersection Topology** — A two-stage geometric neural aligner trained at multi-city scale enforces SE(2) and PCA-sign invariance with optimal transport matching for cross-trip alignment on modest edge memory. Aligned trajectories are clustered by heading with temporal decay filtering and distilled into smooth Medoid reference lines that preserve realistic turning geometry.
 
 ## Benchmarks
 
-Procedural scenarios are seeded directly from extracted urban junctions in `EPSG:32649` and consume rendered front-camera frames with occlusion masking plus kinematic Ackermann trajectories.
+Procedural scenarios extrude real urban junctions in `EPSG:32649` and evaluate every downstream module on rendered front-camera frames and Ackermann trajectories:
 
-- **J1** — Asymmetric crossroad of a 6-lane arterial and a 2-lane branch with a raised median island and bulb U-turn flow.
-- **J2** — Skewed 66.3 deg arterial junction embedded in a 213.8 m urban canyon containing 76 GNSS-blackout frames.
-- **J3** — 20-pass lane-redraw work zone introducing 3D construction cones and yellow diversion markings starting at pass 7.
+- **J1** — Asymmetric crossroad combining a 6-lane arterial and a 2-lane branch with a raised median island and bulb U-turn flow.
+- **J2** — Skewed 66.3 deg arterial junction inside a 213.8 m urban canyon with 76 GNSS-blackout frames.
+- **J3** — 20-pass lane-redraw work zone introducing construction cones and yellow diversion markings starting at pass 7.
 
-GitHub displays `.html` files as source. Clone the repository and open [`sd3d_roam_viewer.html`](outputs/scene4_sd3d/sd3d_roam_viewer.html) locally to orbit J1–J3, toggle work-zone assets, and replay Ackermann drives with no external CDN.
+GitHub renders `.html` files as source. Clone the repository and open `outputs/scene4_sd3d/sd3d_roam_viewer.html` locally to orbit J1 through J3, toggle work-zone assets, and replay Ackermann drives with no external CDN.
 
-### Macro Road-Network Extraction
+### Macro Road-Network Engine
 
 | Method | F1 ↑ | Recall % ↑ | Center P50 m ↓ |
 | :--- | :---: | :---: | :---: |
-| Baseline clustering | 0.683 | 57.0 | 19.5 |
-| + Mega-cluster split | 0.821 | 78.0 | 18.7 |
-| + Directional saturation | 0.900 | **94.0** | 12.37 |
+| Clustering baseline | 0.683 | 57.0 | 19.5 |
+| With cluster splitting | 0.821 | 78.0 | 18.7 |
+| With directional saturation | 0.900 | **94.0** | 12.37 |
 | RoadNet | **0.930** | 93.0 | **8.56** |
 
-<sub>Evaluated on 97 observable junctions from the 100-junction frozen urban benchmark. Baseline clustering exceeds 285.5 s in Detect and 300 s in Clip with 13 mega-clusters spanning up to 2,429 m. RoadNet achieves 93.0% precision, zero mega-clusters above 300 m, and 9.98 s Clip time.</sub>
+<sub>Evaluated on 97 observable junctions from the 100-junction urban benchmark. The clustering baseline exceeds 285.5 s in Detect and 300 s in Clip with 13 oversized clusters up to 2,429 m. RoadNet reaches 93.0% precision, zero clusters above 300 m, and 9.98 s Clip time.</sub>
 
 | Variant | Detect s ↓ | Continuous s ↓ | Peak RAM MiB ↓ | Crossing Pairs k ↓ | Center P50 m ↓ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Without purification | 26.30 | 62.13 | 1,085 | 1,760 | 12.37 |
 | RoadNet | **6.39** | **42.35** | **655.5** | **178.9** | **8.56** |
 
-<sub>C++20 operator comparison on the same urban core. Equal-arm Huber recentering lowers P50 center error from 24.94 to 8.28 m on junctions with at least 5:1 flow imbalance and from 30.5 to 8.08 m on dense junctions with at least 5,000 points.</sub>
+<sub>C++20 purification comparison on the same urban core. Equal-arm Huber recentering reduces median center error from 24.94 to 8.28 m on junctions with at least 5:1 flow imbalance and from 30.5 to 8.08 m on dense junctions with at least 5,000 points.</sub>
 
-### Full-County Scaling & Bottleneck Fixes
+| Scale | Rows M | Fit s ↓ | Total s ↓ | Detect RAM MiB ↓ | Total km ↑ | Giant Comp % ↑ |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Urban core | 8.83 | 91.7 | 323.0 | 1,825.7 | 2,342.8 | 99.92 |
+| Multi-corridor | 6.72 | 68.6 | 188.1 | 1,590.8 | 2,878.5 | 99.82 |
+| Full county | 22.38 | 295.1 | 790.7 | 3,739.0 | 14,381.6 | 99.77 |
 
-Scaling the C++20 macro engine from a 41.2 km² urban core to a full 1,245.2 km² county across 1 to 15 days exposed two large-scale defects: IEEE-754 coordinate cancellation triggering a 1.0 µm network endpoint assertion on multi-day UTM slices, and `O(N_frag × N_groups)` corridor grouping timing out in Fit. Replacing linear scans with a `RouteKey` hash index, locking intersection endpoints with relative-coordinate Huber IRLS, widening the floating-point guard to 100 µm, compacting `sharp_turn_points` and saturation vectors in place, and streaming arm geometry eliminated both defects with exact 97-AOI parity.
+<sub>Continuous reconstruction across 41.2 km² urban core, multi-corridor, and 1,245.2 km² full-county real GPS workloads. Full-county output recovers 38,814 road edges and 4,889 junctions with zero endpoint drift, 0 false cuts across 54 highway overpasses, and 25 of 25 sparse rural turns retained. Streaming PostGIS hotspot indexing cuts query latency by 41.6%, from 2.56 to 1.49 s.</sub>
 
-| Workload | Rows M | Before Fit s ↓ | After Fit s ↓ | Before Detect MiB ↓ | After Detect MiB ↓ | Total km ↑ | Giant Comp % ↑ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| A1 15d urban core | 8.83 | 144.6 | **91.7** | 2,016.4 | **1,825.7** | 2,342.8 | 99.92 |
-| A2 7d multi-corridor | 6.72 | 115.4 | **68.6** | 1,600.6 | **1,590.8** | 2,878.5 | 99.82 |
-| A4 6d full county | 22.38 | >1,800 | **295.1** | 4,715.1 | **3,739.0** | 14,381.6 | 99.77 |
-
-<sub>All three workloads failed before the fix: A1 15d and A2 7d tripped the 1.0 µm endpoint assertion at 2.42 µm and 1.06 µm drift, while A4 6d timed out in Fit beyond 1,800 s. After the fix, all three complete cleanly with 0.000 µm drift: A1 15d in 323.0 s, A2 7d in 188.1 s, and A4 6d in 790.7 s with 38,814 edges and 4,889 junctions from 22.38M pure real GPS rows.</sub>
-
-- **Directional saturation plateau** — High-frequency corridors with at least 12 supporting vehicles saturate at 73.5% on the urban core and 77.4% county-wide by day 6, making 3 to 6 days the cost-efficiency sweet spot for arterial topology.
-- **15-day county boundary** — On 55.69M replay rows, Ingest finishes in 985.3 s and Refine in 162.9 s, while Detect advances through 79.0% of 45.70M segments under a 7.47 GiB host safety cap with zero swap activity.
-- **Rural and overpass slices** — Turning-point bypass retains 25 of 25 low-frequency rural turns, and turn-connectivity gating triggers zero false cuts across 54 highway overpasses.
-- **Database ingestion** — Streaming PostGIS hotspot grid queries drop latency by 41.6%, from 2.56 to 1.49 s.
-
-### On-Vehicle BEV Mapping & Localization
+### On-Vehicle Semantic Mapping & Localization
 
 | Scenario | Length m | Odom RMSE m ↓ | PGO RMSE m ↓ | Drift Reduction % ↑ |
 | :--- | :---: | :---: | :---: | :---: |
 | Synthetic corridor | 1,200 | 3.60 | **0.215** | 94.0 |
-| J2 oblique canyon | 213.8 | 4.47 | **0.974** | 78.2 |
+| Oblique urban canyon | 213.8 | 4.47 | **0.974** | 78.2 |
 
-<sub>Blackout-window pose-graph optimization RMSE inside GNSS-denied segments.</sub>
+<sub>Pose-graph optimization RMSE inside GNSS-blackout windows.</sub>
 
-| Scenario | Length m | Footprint KB/km ↓ | Ratio vs F32 ↑ | Odom Lat Mean m ↓ | EKF Lat Mean m ↓ |
-| :--- | :---: | :---: | :---: | :---: | :---: |
-| Synthetic corridor | 1,200 | 18.8 | 21.6 | 50.55 | **0.064** |
-| J2 oblique canyon | 213.8 | 12.2 | 90.4 | 9.27 | **0.636** |
-| Argoverse-2 PIT | 145.3 | 22.0 | 24.5 | 0.82 | **0.054** |
+| Scenario | Footprint KB/km ↓ | Ratio vs F32 ↑ | Odom Lat Mean m ↓ | EKF Lat Mean m ↓ |
+| :--- | :---: | :---: | :---: | :---: |
+| Synthetic corridor | 18.8 | 21.6 | 50.55 | **0.064** |
+| Oblique urban canyon | 12.2 | 90.4 | 9.27 | **0.636** |
+| Argoverse-2 urban | 22.0 | 24.5 | 0.82 | **0.054** |
 
-<sub>Contour-compressed BEV vector map footprint versus float32 point clouds and mean lateral localization error against decoded contours using semantic ICP plus EKF.</sub>
+<sub>Contour-compressed vector map footprint against float32 point clouds and mean lateral localization error via semantic ICP and EKF.</sub>
 
 | Fusion Policy | Obsolete Marking % ↓ | New Diversion % ↑ | EKF Lat Mean m ↓ |
 | :--- | :---: | :---: | :---: |
 | Static accumulation | 46.2 | 99.6 | **0.016** |
 | Decay voting | **0.0** | 99.6 | 0.027 |
 
-<sub>Multi-pass lane redraw on J3 across 20 passes with construction cones and yellow diversion markings introduced at pass 7. Five-class voting including ground with decay 0.45 clears obsolete markings by pass 11.</sub>
+<sub>20-pass lane redraw evaluation on J3 with cones and diversion markings added at pass 7. Five-class voting with 0.45 decay clears obsolete markings by pass 11.</sub>
 
-### Cloud Coarse-to-Fine SE(2) Submap Registration
+### Cloud Submap Alignment
 
-Training scaled from a 4 GB local prototype to dual cloud GPUs on a leak-free pool of 368 real urban intersections across 168 independent logs, pairing global rotation, forward-camera FOV wedge occlusion, marking wear, and non-rigid odometry bending augmentation with `BF16` optimization. Two-stage `SemanticGeoTransformerC2F` combines exact `SE(2)`- and 180-degree PCA-sign-invariant local patch encoding with pair-bias geometric attention and dustbin Sinkhorn optimal transport.
-
-| Model | Voxel m | Params M | Blind 420 RR % ↑ | WDC RR % ↑ | Temporal 88 RR % ↑ | Median RTE mm ↓ | Flow ADE m ↓ |
-| :--- | :---: | :---: | :---: | :---: | :---: | :---: | :---: |
-| Local synthetic baseline | 2.0 | — | 46.19 | — | — | 539.3 | 4.670 |
-| Cloud 18-log baseline | 1.5 | — | 67.14 | 8.93 | 50.00 | 5.0 | 3.551 |
-| C2F no-FOV ablation | 1.0 | 9.76 | 73.57 | — | 53.41 | 4.1 | 1.688 |
-| C2F flagship full-loss | 1.0 | 9.76 | 77.86 | 26.79 | 62.50 | 3.8 | 1.250 |
-| C2F 1.5 m full-loss | 1.5 | 5.54 | 82.62 | 33.93 | **72.73** | 3.3 | **0.738** |
-| C2F 1.5 m pure-OT | 1.5 | 5.54 | **85.48** | **51.79** | 70.45 | **3.2** | 0.796 |
-
-<sub>Zero-leakage evaluation across 420 pairs from 11 unseen Argoverse-2 validation logs and 4 Kashiwanoha Lanelet2 intersections at 0.5 m and 3.0 deg thresholds, plus 88 temporal non-rigid drift pairs. C2F 1.5 m pure-OT lifts skewed WDC recall by 5.80x over the 18-log baseline and raises 1,000-pair overlap-by-drift stress recall from 65.4% to 79.9%. Cells marked — were not measured in the legacy run.</sub>
-
-| Hardware Tier | Precision | Batch | Throughput pairs/s ↑ | Fleet 5s Cap veh ↑ | Peak VRAM MiB ↓ |
+| Model | Blind Recall % ↑ | Skewed Urban % ↑ | Temporal Drift % ↑ | Median RTE mm ↓ | Flow ADE m ↓ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
-| GTX 1650 4 GB | FP32 | 1 | 25.3 | 127 | **323.7** |
-| RTX 4090 24 GB | BF16 | 32 | 238.2 | 1,191 | 10,227.1 |
-| RTX 5090 32 GB | BF16 | 32 | **511.5** | **2,557** | 10,227.1 |
+| Initial cloud baseline | 67.14 | 8.93 | 50.00 | 5.0 | 3.551 |
+| Coarse-to-fine 1.0 m full loss | 77.86 | 26.79 | 62.50 | 3.8 | 1.250 |
+| Coarse-to-fine 1.5 m full loss | 82.62 | 33.93 | **72.73** | 3.3 | **0.738** |
+| Coarse-to-fine 1.5 m pure OT | **85.48** | **51.79** | 70.45 | **3.2** | 0.796 |
 
-<sub>Inference scaling with 192 source and 320 target superpoints. On GTX 1650, the deployed 21.2 MiB C2F 1.5 m pure-OT checkpoint executes end-to-end J1 SD-to-3D registration at 100.0% recall across all 54 packets, 1.82 cm mean translation error, 0.014 deg median rotation error, and 323.8 MiB peak VRAM under a 350 MiB edge budget. Cloud training at BF16 batch 32 peaks at 17,401.8 MiB allocated VRAM and 74.6 pairs/s on RTX 5090, while batch 64 exceeds 32 GB.</sub>
+<sub>Zero-shot cross-city evaluation on unseen Argoverse-2 and Kashiwanoha Lanelet2 validation intersections at 0.5 m and 3.0 deg thresholds, alongside non-rigid temporal drift pairs. The released pure-OT model lifts skewed urban recall by 5.80x over the initial baseline and reaches 79.9% on the overlap-by-drift stress sweep, up from 65.4%. End-to-end on J1, it achieves 100.0% recall, 1.82 cm mean translation error, and 323.8 MiB peak VRAM under a 350 MiB edge budget.</sub>
 
-### Multi-Trip Intersection Topology & U-Turn Geometry
+| Deployment Tier | Precision | Throughput pairs/s ↑ | Peak VRAM MiB ↓ |
+| :--- | :---: | :---: | :---: |
+| Edge 4 GB | FP32 | 25.3 | **323.7** |
+| Workstation 24 GB | BF16 | 238.2 | 10,227.1 |
+| Server 32 GB | BF16 | **511.5** | 10,227.1 |
 
-| Method | 108-Trip Precision % ↑ | 108-Trip F1 ↑ | J1 Precision % ↑ | J1 F1 ↑ |
+<sub>Inference throughput and peak allocated memory across representative compute tiers using 192 source and 320 target superpoints.</sub>
+
+### Intersection Topology & U-Turn Geometry
+
+| Method | Multi-Trip Precision % ↑ | Multi-Trip F1 ↑ | J1 Precision % ↑ | J1 F1 ↑ |
 | :--- | :---: | :---: | :---: | :---: |
 | Position-only baseline | 58.3 | 0.737 | 62.5 | 0.769 |
-| Heading MeanShift + decay | **100.0** | **1.000** | **100.0** | **0.889** |
+| Heading MeanShift with decay | **100.0** | **1.000** | **100.0** | **0.889** |
 
-<sub>Intersection connectivity recovery on the 108-trip four-way benchmark with 5% illegal lane changes and on 80 Ackermann trips in J1 aligned by SemanticGeoTransformer. On Argoverse-2 PIT real tracks, the filtered graph achieves 100.0% precision, 60.0% recall, and 0.750 F1.</sub>
+<sub>Intersection connectivity extraction on the multi-trip benchmark with 5% illegal lane changes and on aligned Ackermann drives in J1. On real Argoverse-2 tracks, the filtered graph achieves 100.0% precision, 60.0% recall, and 0.750 F1.</sub>
 
-| Method | J1 ADE m ↓ | J1 MDE m ↓ | 108-Trip ADE m ↓ | 108-Trip MDE m ↓ |
+| Method | J1 ADE m ↓ | J1 MDE m ↓ | Multi-Trip ADE m ↓ | Multi-Trip MDE m ↓ |
 | :--- | :---: | :---: | :---: | :---: |
 | Rule semicircle | 1.857 | 3.757 | 6.225 | 13.366 |
 | Medoid trajectory | **0.055** | **0.089** | **0.443** | **0.788** |
 
-<sub>Emergent bulb U-turn geometry compared against rigid rule-based semicircles. Medoid extraction reduces average displacement error by 34x on J1 and 14x on the 108-trip benchmark.</sub>
+<sub>Emergent bulb U-turn reference lines compared against fixed rule-based semicircles. Medoid selection lowers average displacement error by 34x on J1 and 14x on the multi-trip benchmark.</sub>
 
 ### Controlled Degradation Sweeps
 
-- **Pitch jitter and paint wear** — Across camera pitch jitter from 0 to 1.2 deg and paint wear up to 50%, EKF lateral error remains between 0.043 and 0.159 m.
-- **GPS drift** — As initial error rises to 4.5 m and 28 deg, the baseline neural aligner holds 84.1% to 88.6% recall while Semantic ICP drops from 93.2% to 25.0%.
+- **Pitch jitter and paint wear** — Across pitch jitter from 0 to 1.2 deg and paint wear up to 50%, EKF lateral error stays between 0.043 and 0.159 m.
+- **Initial GPS drift** — As initial error grows to 4.5 m and 28 deg, neural submap alignment holds 84.1% to 88.6% recall while semantic ICP falls from 93.2% to 25.0%.
 - **Illegal lane changes** — Under 20% violating trips during construction redraw, active-phase topology F1 holds at 0.800 versus 0.667 for the position-only baseline.
 
 ## Diagnostic Figures
 
 <p align="center">
-  <img src="docs/figures/fig_l1_1_cpp_perf_and_recall_progression.png" width="100%" alt="C++20 operator scaling, wall-clock speedup, urban benchmark recall progression, and 844.2 km connected road graph">
+  <img src="docs/figures/fig_l1_1_cpp_perf_and_recall_progression.png" width="100%" alt="C++20 operator scaling, wall-clock speedup, urban benchmark recall progression, and connected road graph">
 </p>
 
 <p align="center">
-  <img src="docs/figures/fig_l1_2_global_local_rules_and_purification.png" width="100%" alt="Turning-chord purification, equal-arm Huber recentering, center error CDF, and subgroup accuracy bars">
+  <img src="docs/figures/fig_l1_2_global_local_rules_and_purification.png" width="100%" alt="Trajectory purification, equal-arm Huber recentering, center error CDF, and subgroup accuracy bars">
 </p>
 
 <p align="center">
-  <img src="docs/figures/fig_l1_3_fuping_15d_county_scaling.png" width="100%" alt="Full-county 1,245 km2 by 1 to 15 day C++20 scaling, bottleneck fixes, and Detect peak RSS reduction">
+  <img src="docs/figures/fig_l1_3_fuping_15d_county_scaling.png" width="100%" alt="Full-county C++20 scaling, corridor fitting speedup, and detection peak memory reduction">
 </p>
 
 <p align="center">
-  <img src="docs/figures/fig_l2_c2f_cloud_scaling_and_ablations.png" width="100%" alt="Dual-GPU RTX 4090 and 5090 coarse-to-fine SE2 training ablations, per-city recall, stress matrix, and 3-tier VRAM scaling">
+  <img src="docs/figures/fig_l2_c2f_cloud_scaling_and_ablations.png" width="100%" alt="Coarse-to-fine SE2 alignment ablations, cross-city recall, drift stress matrix, and inference memory scaling">
 </p>
 
 <p align="center">
-  <img src="docs/figures/fig_p2_1_sd_to_3d_procedural_roam.png" width="100%" alt="Urban junction seed lifted into procedural 3D meshes and consistent Z-buffered front-camera frames">
+  <img src="docs/figures/fig_p2_1_sd_to_3d_procedural_roam.png" width="100%" alt="Urban junction seed lifted into procedural 3D meshes and Z-buffered front-camera frames">
 </p>
 
 <p align="center">
@@ -196,7 +184,7 @@ Training scaled from a 4 GB local prototype to dual cloud GPUs on a leak-free po
 <details>
 <summary><b>More Diagnostics — Closed-Loop BEV Mapping & Controlled Degradation Sweeps</b></summary>
 <p align="center">
-  <img src="docs/figures/fig_p2_2_roadmap_3d_cam_closed_loop.png" width="100%" alt="J2 oblique canyon PGO, contour compression, and J3 construction-zone lane redraw forgetting">
+  <img src="docs/figures/fig_p2_2_roadmap_3d_cam_closed_loop.png" width="100%" alt="Oblique canyon PGO, contour compression, and construction-zone lane redraw forgetting">
 </p>
 <p align="center">
   <img src="docs/figures/fig_p2_4_custom_benchmark_knob_sweeps.png" width="100%" alt="Controlled degradation sweeps for camera pitch and paint wear, GPS drift, and illegal lane-change violations">
@@ -209,45 +197,54 @@ Training scaled from a 4 GB local prototype to dual cloud GPUs on a leak-free po
 git clone https://github.com/DistantHill/roadnet-hdmap.git && cd roadnet-hdmap
 ```
 
-### C++20 Macro Engine
+### Macro Engine (C++20)
 
-Requires a C++20 compiler such as GCC 11+ or Clang 14+ and CMake 3.20+. OpenMP is auto-detected; pass `-DROADNET_WITH_OPENMP=OFF` for the `std::thread` fallback. Parquet is off by default (`-DROADNET_WITH_PARQUET=OFF`); built-in RFC-4180 CSV, GeoJSON, and JSON I/O are used instead.
-
-```bash
-cmake -S cpp -B cpp/build -DCMAKE_BUILD_TYPE=Release
-cmake --build cpp/build -j
-ctest --test-dir cpp/build --output-on-failure
-
-# Run the built-in 5-stage synthetic corridor demo (~11 ms) and export GeoJSONs
-./cpp/build/roadnet_l1_cli --generate-demo-corridor --output-dir demo_out
-```
-
-Supported CLI flags: `--input-csv <path>`, `--output-dir <path>`, `--preset <v42|v41>`, `--generate-demo-corridor`, `--threads <N>`, `-h/--help`.
-
-### Python Lane-Level Mapping & 3D Benchmark
+Requires a C++20 compiler such as GCC 11+ or Clang 14+ and CMake 3.20+. OpenMP is detected automatically, with a standard thread fallback via `-DROADNET_WITH_OPENMP=OFF`. Built-in RFC-4180 CSV, GeoJSON, and JSON I/O require zero external libraries.
 
 ```bash
-# 1. Create an isolated Python 3.11 environment with CPU dependencies
-bash scripts/create_dedicated_venv.sh   # Windows: pwsh -File scripts/create_dedicated_venv.ps1
+cmake -B build -DCMAKE_BUILD_TYPE=Release
+cmake --build build -j
+ctest --test-dir build --output-on-failure
 
-# 2. Optional: install PyTorch matching your CUDA toolkit for neural submap registration
-uv pip install --python .venv/bin/python torch --index-url https://download.pytorch.org/whl/cu121
-
-# 3. Run unit and integration tests (35 passed with CUDA + datasets; 28 passed, 7 skipped on CPU-only)
-.venv/bin/python -m pytest tests -q
-
-# 4. Run standalone demos (Demo 2 trains briefly from scratch in ~30 s if no checkpoint is passed)
-.venv/bin/python demos/demo1_intersection_topology.py
-.venv/bin/python demos/demo2_cloud_alignment.py
-.venv/bin/python demos/demo3_roadmap_ipm_compression.py
-.venv/bin/python demos/demo4_sd_to_3d_procedural_benchmark.py --output-dir outputs/scene4_sd3d --fig-dir docs/figures
+# Run the built-in synthetic corridor demo and export GeoJSON layers
+./build/src/cpp/roadnet_l1_cli --generate-demo-corridor --output-dir demo_out
+# Custom input: ./build/src/cpp/roadnet_l1_cli --input-csv <path> --output-dir <dir> --threads <N>
 ```
 
-Pre-trained PyTorch checkpoints are excluded from git to keep the repository lightweight. The flagship `c2f_coarse15.pt` weights (21.2 MiB, SHA256 `652a3da157f673aba15c33e4c7dbaca2ab385dde15f0fe99a9996bc7ba6c1145`) are attached to GitHub Release [`v0.2.0`](https://github.com/DistantHill/roadnet-hdmap/releases/tag/v0.2.0) and load directly with `SemanticGeoTransformerC2FRunner.load_checkpoint("c2f_coarse15.pt")`. External dataset tests for Argoverse-2 and Kashiwanoha Lanelet2 skip automatically when absent; set `ROADNET_SCALE_DATA_ROOT` to point to a local dataset bundle.
+Standalone builds directly against `src/cpp` are also supported with `cmake -S src/cpp -B build`. Run `--help` on the CLI binary to inspect all options.
+
+### Python Mapping & 3D Benchmark
+
+```bash
+# 1. Install the package in editable mode (or run scripts/create_dedicated_venv.sh for an isolated .venv)
+pip install -e .
+
+# 2. Optional: install CUDA-enabled PyTorch for neural submap registration
+pip install torch --index-url https://download.pytorch.org/whl/cu121
+
+# 3. Run the verification suite (external-dataset tests skip automatically when absent)
+pytest tests -q
+
+# 4. Run standalone demos
+python demos/demo1_intersection_topology.py
+python demos/demo2_cloud_alignment.py
+python demos/demo3_roadmap_ipm_compression.py
+python demos/demo4_sd_to_3d_procedural_benchmark.py --output-dir outputs/scene4_sd3d --fig-dir docs/figures
+```
+
+Pre-trained weights are excluded from git history to keep clones lightweight. Download the published coarse-to-fine registration checkpoint from the [v0.2.0 Release](https://github.com/DistantHill/roadnet-hdmap/releases/tag/v0.2.0) and load it directly with `load_checkpoint`:
+
+```python
+from crowdsourced_map.cloud_alignment import SemanticGeoTransformerC2FRunner
+
+runner = SemanticGeoTransformerC2FRunner.load_checkpoint("path/to/checkpoint.pt")
+```
+
+Set `ROADNET_SCALE_DATA_ROOT` to point to a local Argoverse-2 and Kashiwanoha Lanelet2 bundle if running the external-dataset tests.
 
 ## Acknowledgments
 
-The lane-level semantic mapping, cloud `SE(2)` registration, and geometry-driven intersection topology modules draw inspiration from Qin et al., *RoadMap* (ICRA 2021, `arXiv:2106.02527`) and *Traffic Flow-Based Crowdsourced Mapping in Complex Urban Scenario* (IEEE RA-L 2023), as well as *GeoTransformer* (CVPR 2022).
+The lane-level semantic mapping, cloud SE(2) registration, and geometry-driven intersection topology modules draw inspiration from Qin et al., *RoadMap* (ICRA 2021, `arXiv:2106.02527`), *Traffic Flow-Based Crowdsourced Mapping in Complex Urban Scenario* (IEEE RA-L 2023), and *GeoTransformer* (CVPR 2022).
 
 ## License
 

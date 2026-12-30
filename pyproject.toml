@@ -5,7 +5,7 @@ build-backend = "setuptools.build_meta"
 [project]
 name = "crowdsourced-map-demo"
 version = "0.2.0"
-description = "Unified crowdsourced road mapping & 3D procedural benchmark: L1 C++20 macro SD-Map engine, L2-A BEV contour semantic mapping & EKF localization, and L2-B CUDA SE(2) submap registration & trajectory topology."
+description = "Unified macro-to-micro crowdsourced road mapping system and 3D closed-loop benchmark."
 readme = "README.md"
 requires-python = ">=3.10"
 dependencies = [
@@ -29,9 +29,12 @@ cuda = [
     "torch>=2.1",
 ]
 
+[tool.setuptools]
+package-dir = {"" = "src/python"}
+
 [tool.setuptools.packages.find]
-where = ["src"]
+where = ["src/python"]
 
 [tool.pytest.ini_options]
-pythonpath = ["src"]
+pythonpath = ["src/python"]
 testpaths = ["tests"]
