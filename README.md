@@ -3,9 +3,9 @@
   <p>From noisy GPS trajectories to procedural 3D scenes and lane-level semantic maps</p>
   <p>
     <a href="#macro-engine-c20"><img src="https://img.shields.io/badge/Engine-C%2B%2B20%20Zero%20Deps-1D5B9B.svg" alt="C++20 Zero Deps"></a>
-    <a href="#python-mapping--3d-benchmark"><img src="https://img.shields.io/badge/Python-3.11%2B-1D5B9B.svg" alt="Python 3.11+"></a>
+    <a href="#python-mapping--3d-benchmark"><img src="https://img.shields.io/badge/Python-3.10%2B-1D5B9B.svg" alt="Python 3.10+"></a>
     <a href="#python-mapping--3d-benchmark"><img src="https://img.shields.io/badge/PyTorch-CUDA%20Optional-1F7A5C.svg" alt="PyTorch CUDA Optional"></a>
-    <a href="#quick-start"><img src="https://img.shields.io/badge/Tests-CTest%206%20%7C%20Pytest%2035-1F7A5C.svg" alt="Tests"></a>
+    <a href="#quick-start"><img src="https://img.shields.io/badge/Tests-CTest%206%20%7C%20Pytest%2032%20passed-1F7A5C.svg" alt="Tests"></a>
     <a href="LICENSE"><img src="https://img.shields.io/badge/License-MITNC--1.1-64748B.svg" alt="License MITNC-1.1"></a>
   </p>
 </div>
@@ -25,10 +25,7 @@
 
 RoadNet-HDMap reconstructs continuous standard-definition road graphs from raw vehicle GPS traces and closes the loop down to lane-level semantic maps inside a procedural 3D benchmark. A zero-dependency C++20 engine feeds real urban junction skeletons into a kinematic front-camera simulator to validate on-vehicle mapping, cloud submap registration, and multi-trip topology extraction.
 
-- **Macro Road-Network Engine** — Standalone C++20 pipeline in `src/cpp/` converting noisy trajectories into connected GeoJSON road graphs via directional saturation, angle purification, equal-arm recentering, and hash-indexed fitting.
-- **Procedural 3D Benchmark** — Extrudes real urban junction seeds into metric glTF meshes driven by Ackermann vehicle motion, Z-buffered pinhole rendering, and an offline WebGL viewer in `src/python/crowdsourced_map/sd3d_benchmark/`.
-- **On-Vehicle Semantic Mapping** — Near-field BEV contour compression, GNSS-denied pose-graph optimization, temporal decay fusion for work zones, and semantic ICP with EKF localization.
-- **Cloud Alignment & Topology** — Rigid-invariant coarse-to-fine SE(2) neural submap registration paired with heading-aware trajectory clustering and kinematic Medoid reference lines.
+**Stack**: C++20 + CMake in `src/cpp/` · Python + PyTorch + Open3D in `src/python/crowdsourced_map/` · Standalone offline WebGL viewer in `outputs/scene4_sd3d/`.
 
 ## System Pipeline
 
@@ -44,7 +41,7 @@ flowchart LR
 ```
 
 <p align="center">
-  <img src="docs/media/l1_sdmap_pipeline_showcase.gif" width="100%" alt="RoadNet macro road-network pipeline from raw GPS trajectories to a connected road graph">
+  <img src="docs/media/l1_sdmap_pipeline_showcase.gif" width="100%" alt="RoadNet macro road-network pipeline from raw GPS trajectories to an 844.2 km connected road graph">
 </p>
 
 The system is organized into four cohesive layers sharing unified metric coordinates and semantic schemas:
@@ -73,22 +70,52 @@ GitHub renders `.html` files as source. Clone the repository and open `outputs/s
 | With directional saturation | 0.900 | **94.0** | 12.37 |
 | RoadNet | **0.930** | 93.0 | **8.56** |
 
-<sub>Evaluated on 97 observable junctions from the 100-junction urban benchmark. The clustering baseline exceeds 285.5 s in Detect and 300 s in Clip with 13 oversized clusters up to 2,429 m. RoadNet reaches 93.0% precision, zero clusters above 300 m, and 9.98 s Clip time.</sub>
+<sub>Evaluated on 97 observable junctions from the 100-junction urban benchmark; RoadNet achieves 93.0% precision.</sub>
+
+| Method | Detect s ↓ | Clip s ↓ | Oversized Clusters ↓ | Max Cluster m ↓ |
+| :--- | :---: | :---: | :---: | :---: |
+| Clustering baseline | >285.5 | >300 | 13 | 2,429 |
+| RoadNet | **6.39** | **9.98** | **0** | **<300** |
+
+<sub>Oversized clusters denote detected junction polygons spanning more than 300 m.</sub>
 
 | Variant | Detect s ↓ | Continuous s ↓ | Peak RAM MiB ↓ | Crossing Pairs k ↓ | Center P50 m ↓ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Without purification | 26.30 | 62.13 | 1,085 | 1,760 | 12.37 |
 | RoadNet | **6.39** | **42.35** | **655.5** | **178.9** | **8.56** |
 
-<sub>C++20 purification comparison on the same urban core. Equal-arm Huber recentering reduces median center error from 24.94 to 8.28 m on junctions with at least 5:1 flow imbalance and from 30.5 to 8.08 m on dense junctions with at least 5,000 points.</sub>
+<sub>Purification ablation on the 41.2 km² urban core, 3-day window that yields the 844.2 km connected graph shown above.</sub>
+
+| Junction Subgroup | Before P50 m ↓ | RoadNet P50 m ↓ |
+| :--- | :---: | :---: |
+| High flow imbalance | 24.94 | **8.28** |
+| Dense intersections | 30.50 | **8.08** |
+
+<sub>Subgroups cover junctions with at least 5:1 flow imbalance and at least 5,000 trajectory points.</sub>
 
 | Scale | Rows M | Fit s ↓ | Total s ↓ | Detect RAM MiB ↓ | Total km ↑ | Giant Comp % ↑ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Urban core | 8.83 | 91.7 | 323.0 | 1,825.7 | 2,342.8 | 99.92 |
-| Multi-corridor | 6.72 | 68.6 | 188.1 | 1,590.8 | 2,878.5 | 99.82 |
-| Full county | 22.38 | 295.1 | 790.7 | 3,739.0 | 14,381.6 | 99.77 |
+| Urban core, 15-day | 8.83 | 91.7 | 323.0 | 1,825.7 | 2,342.8 | 99.92 |
+| Multi-corridor, 7-day | 6.72 | 68.6 | 188.1 | 1,590.8 | 2,878.5 | 99.82 |
+| Full county, 6-day | 22.38 | 295.1 | 790.7 | 3,739.0 | 14,381.6 | 99.77 |
 
-<sub>Continuous reconstruction across 41.2 km² urban core, multi-corridor, and 1,245.2 km² full-county real GPS workloads. Full-county output recovers 38,814 road edges and 4,889 junctions with zero endpoint drift, 0 false cuts across 54 highway overpasses, and 25 of 25 sparse rural turns retained. Streaming PostGIS hotspot indexing cuts query latency by 41.6%, from 2.56 to 1.49 s.</sub>
+<sub>Continuous reconstruction across multi-day 41.2 km² urban core, multi-corridor, and 1,245.2 km² full-county real GPS workloads with zero endpoint drift.</sub>
+
+| Full-County Outcome | Value |
+| :--- | :---: |
+| Reconstructed road edges | 38,814 |
+| Confirmed junctions | 4,889 |
+| False cuts across 54 overpasses | 0 |
+| Rural turns retained of 25 | 25 |
+
+<sub>Topological integrity summary for the 6-day full-county graph and companion rural/overpass validation slices.</sub>
+
+| Database Query Strategy | Hotspot Latency s ↓ |
+| :--- | :---: |
+| Unindexed baseline | 2.56 |
+| Streaming PostGIS index | **1.49** |
+
+<sub>Spatial hotspot grid ingestion latency measured on PostgreSQL/PostGIS, a 41.6% reduction.</sub>
 
 ### On-Vehicle Semantic Mapping & Localization
 
@@ -112,26 +139,38 @@ GitHub renders `.html` files as source. Clone the repository and open `outputs/s
 | Static accumulation | 46.2 | 99.6 | **0.016** |
 | Decay voting | **0.0** | 99.6 | 0.027 |
 
-<sub>20-pass lane redraw evaluation on J3 with cones and diversion markings added at pass 7. Five-class voting with 0.45 decay clears obsolete markings by pass 11.</sub>
+<sub>20-pass lane redraw evaluation on J3 with cones and diversion markings added at pass 7; five-class decay voting clears obsolete markings by pass 11.</sub>
 
 ### Cloud Submap Alignment
 
 | Model | Blind Recall % ↑ | Skewed Urban % ↑ | Temporal Drift % ↑ | Median RTE mm ↓ | Flow ADE m ↓ |
 | :--- | :---: | :---: | :---: | :---: | :---: |
 | Initial cloud baseline | 67.14 | 8.93 | 50.00 | 5.0 | 3.551 |
-| Coarse-to-fine 1.0 m full loss | 77.86 | 26.79 | 62.50 | 3.8 | 1.250 |
-| Coarse-to-fine 1.5 m full loss | 82.62 | 33.93 | **72.73** | 3.3 | **0.738** |
-| Coarse-to-fine 1.5 m pure OT | **85.48** | **51.79** | 70.45 | **3.2** | 0.796 |
+| Fine-grid ablation | 77.86 | 26.79 | 62.50 | 3.8 | 1.250 |
+| Released model | **85.48** | **51.79** | **70.45** | **3.2** | **0.796** |
 
-<sub>Zero-shot cross-city evaluation on unseen Argoverse-2 and Kashiwanoha Lanelet2 validation intersections at 0.5 m and 3.0 deg thresholds, alongside non-rigid temporal drift pairs. The released pure-OT model lifts skewed urban recall by 5.80x over the initial baseline and reaches 79.9% on the overlap-by-drift stress sweep, up from 65.4%. End-to-end on J1, it achieves 100.0% recall, 1.82 cm mean translation error, and 323.8 MiB peak VRAM under a 350 MiB edge budget.</sub>
+<sub>Zero-shot cross-city evaluation on unseen Argoverse-2 and Kashiwanoha Lanelet2 intersections at 0.5 m and 3.0 deg thresholds, plus non-rigid temporal drift pairs.</sub>
+
+| Model | Overlap-Drift Stress Recall % ↑ |
+| :--- | :---: |
+| Initial cloud baseline | 65.4 |
+| Released model | **79.9** |
+
+<sub>Recall under combined low-overlap and initial-pose drift perturbations.</sub>
+
+| End-to-End Benchmark | Recall % ↑ | Mean RTE cm ↓ | Median Yaw deg ↓ | Peak VRAM MiB ↓ |
+| :--- | :---: | :---: | :---: | :---: |
+| Procedural J1 closed loop | 100.0 | 1.82 | 0.014 | 323.8 |
+
+<sub>Closed-loop J1 registration on a 4 GB edge GPU within a 350 MiB memory budget.</sub>
 
 | Deployment Tier | Precision | Throughput pairs/s ↑ | Peak VRAM MiB ↓ |
 | :--- | :---: | :---: | :---: |
-| Edge 4 GB | FP32 | 25.3 | **323.7** |
+| Edge 4 GB, single-pair | FP32 | 25.3 | **323.7** |
 | Workstation 24 GB | BF16 | 238.2 | 10,227.1 |
 | Server 32 GB | BF16 | **511.5** | 10,227.1 |
 
-<sub>Inference throughput and peak allocated memory across representative compute tiers using 192 source and 320 target superpoints.</sub>
+<sub>Standalone registration inference benchmark across representative compute tiers using 192 source and 320 target superpoints.</sub>
 
 ### Intersection Topology & U-Turn Geometry
 
@@ -140,14 +179,20 @@ GitHub renders `.html` files as source. Clone the repository and open `outputs/s
 | Position-only baseline | 58.3 | 0.737 | 62.5 | 0.769 |
 | Heading MeanShift with decay | **100.0** | **1.000** | **100.0** | **0.889** |
 
-<sub>Intersection connectivity extraction on the multi-trip benchmark with 5% illegal lane changes and on aligned Ackermann drives in J1. On real Argoverse-2 tracks, the filtered graph achieves 100.0% precision, 60.0% recall, and 0.750 F1.</sub>
+<sub>Connectivity recovery on the multi-trip benchmark with 5% illegal lane changes and on aligned Ackermann drives in J1.</sub>
+
+| Real-World Dataset | Precision % ↑ | Recall % ↑ | F1 ↑ |
+| :--- | :---: | :---: | :---: |
+| Argoverse-2 urban | 100.0 | 60.0 | 0.750 |
+
+<sub>Filtered intersection connectivity graph evaluated on real urban vehicle tracks.</sub>
 
 | Method | J1 ADE m ↓ | J1 MDE m ↓ | Multi-Trip ADE m ↓ | Multi-Trip MDE m ↓ |
 | :--- | :---: | :---: | :---: | :---: |
 | Rule semicircle | 1.857 | 3.757 | 6.225 | 13.366 |
 | Medoid trajectory | **0.055** | **0.089** | **0.443** | **0.788** |
 
-<sub>Emergent bulb U-turn reference lines compared against fixed rule-based semicircles. Medoid selection lowers average displacement error by 34x on J1 and 14x on the multi-trip benchmark.</sub>
+<sub>Emergent bulb U-turn reference lines compared against fixed rule-based semicircles.</sub>
 
 ### Controlled Degradation Sweeps
 
