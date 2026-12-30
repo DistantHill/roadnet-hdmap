@@ -196,9 +196,25 @@ GitHub renders `.html` files as source. Clone the repository and open `outputs/s
 
 ### Controlled Degradation Sweeps
 
-- **Pitch jitter and paint wear** — Across pitch jitter from 0 to 1.2 deg and paint wear up to 50%, EKF lateral error stays between 0.043 and 0.159 m.
-- **Initial GPS drift** — As initial error grows to 4.5 m and 28 deg, neural submap alignment holds 84.1% to 88.6% recall while semantic ICP falls from 93.2% to 25.0%.
-- **Illegal lane changes** — Under 20% violating trips during construction redraw, active-phase topology F1 holds at 0.800 versus 0.667 for the position-only baseline.
+| Scenario | Pitch Range deg | Paint Wear % | EKF Lat Min m ↓ | EKF Lat Max m ↓ |
+| :--- | :---: | :---: | :---: | :---: |
+| Pitch jitter and wear | 0–1.2 | 0–50 | 0.043 | 0.159 |
+
+<sub>Front-camera calibration jitter and marking-wear sweep for on-vehicle EKF localization.</sub>
+
+| Method | Recall Min % ↑ | Recall Max % ↑ |
+| :--- | :---: | :---: |
+| Semantic ICP | 25.0 | **93.2** |
+| Neural submap aligner | **84.1** | 88.6 |
+
+<sub>Initial error swept up to 4.5 m translation and 28 deg yaw; Semantic ICP drops from 93.2% to 25.0% while the baseline neural aligner holds steady.</sub>
+
+| Method | Active-Phase F1 ↑ |
+| :--- | :---: |
+| Position-only baseline | 0.667 |
+| Heading MeanShift with decay | **0.800** |
+
+<sub>Topology recovery evaluated under 20% violating trips during construction-zone lane redraw.</sub>
 
 ## Diagnostic Figures
 
